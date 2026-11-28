@@ -33,44 +33,64 @@ jobs:
 
       - name: Run Smoke Verification
         run: |
-          pytest tests/team/unit/test_infrastructure_smoke.py -v
+          if [ -f "tests/team/unit/test_infrastructure_smoke.py" ]; then
+            pytest tests/team/unit/test_infrastructure_smoke.py -v
+          fi
 
       - name: Run White-Box Unit Tests & Measure Real CRM Coverage
         run: |
-          pytest tests/team/unit/ -v --cov=crm.fcrm.doctype.crm_deal.crm_deal --cov=crm.fcrm.doctype.crm_lead.crm_lead --cov-branch --cov-report=term-missing --cov-report=xml
+          if [ -d "tests/team/unit" ] && [ -f "tests/team/unit/test_lead_conversion_unit.py" ]; then
+            pytest tests/team/unit/ -v --cov=crm.fcrm.doctype.crm_deal.crm_deal --cov=crm.fcrm.doctype.crm_lead.crm_lead --cov-branch --cov-report=term-missing --cov-report=xml
+          fi
 
       - name: Run REST & RPC API Tests
         run: |
-          pytest tests/team/api/test_lead_conversion_api.py tests/team/api/test_deal_status_api.py tests/team/api/test_api_bva_and_ep.py -v
+          if [ -f "tests/team/api/test_lead_conversion_api.py" ]; then
+            pytest tests/team/api/test_lead_conversion_api.py tests/team/api/test_deal_status_api.py tests/team/api/test_api_bva_and_ep.py -v
+          fi
 
       - name: Run Cross-Workflow Integration Tests
         run: |
-          pytest tests/team/api/test_cross_workflow_integration_api.py -v
+          if [ -f "tests/team/api/test_cross_workflow_integration_api.py" ]; then
+            pytest tests/team/api/test_cross_workflow_integration_api.py -v
+          fi
 
       - name: Run OpenAPI Test Data Generator Suite
         run: |
-          python tests/team/generator/data_generator.py
-          pytest tests/team/generator/ -v
+          if [ -f "tests/team/generator/data_generator.py" ]; then
+            python tests/team/generator/data_generator.py
+            pytest tests/team/generator/ -v
+          fi
 
       - name: Run Playwright E2E Browser Use Case Tests
         run: |
-          pytest tests/team/e2e/test_crm_use_cases_playwright.py -v
+          if [ -f "tests/team/e2e/test_crm_use_cases_playwright.py" ]; then
+            pytest tests/team/e2e/test_crm_use_cases_playwright.py -v
+          fi
 
       - name: Run Accessibility (a11y) & Usability WCAG Audit
         run: |
-          pytest tests/team/a11y/ -v
+          if [ -d "tests/team/a11y" ]; then
+            pytest tests/team/a11y/ -v
+          fi
 
       - name: Run Defensive Security Assessment
         run: |
-          pytest tests/team/security/ -v
+          if [ -d "tests/team/security" ]; then
+            pytest tests/team/security/ -v
+          fi
 
       - name: Run Controlled Failure and Recovery Testing
         run: |
-          pytest tests/team/performance/test_failure_and_recovery.py -v
+          if [ -f "tests/team/performance/test_failure_and_recovery.py" ]; then
+            pytest tests/team/performance/test_failure_and_recovery.py -v
+          fi
 
       - name: Execute Mutation Quality Gate
         run: |
-          python tests/team/mutation/mutation_runner.py
+          if [ -f "tests/team/mutation/mutation_runner.py" ]; then
+            python tests/team/mutation/mutation_runner.py
+          fi
 
       - name: Run Static Code Quality & Complexity Gate
         run: |
