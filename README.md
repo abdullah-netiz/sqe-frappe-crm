@@ -253,6 +253,12 @@ radon cc tests/team crm_deal crm_lead -a -nc --max B
 flake8 tests/team --count --select=E9,F63,F7,F82 --show-source --statistics
 ```
 
+#### 11. Final Word Document Report Generation
+```bash
+# Compile all 23 deliverables into an editable, professionally formatted Word report
+python tests/team/scripts/build_final_report_docx.py
+```
+
 ---
 
 ## 6. Summary of Quality Metrics

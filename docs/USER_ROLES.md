@@ -118,3 +118,18 @@ The following specific test scenarios will be implemented in subsequent Mileston
 3. **SC-AU-03:** `Sales User` attempts to convert another representative's unassigned Lead -> Strictly blocked with `frappe.PermissionError`.
 4. **SC-AU-04:** `Sales User` attempts to update status on another representative's Deal -> Strictly blocked with `frappe.PermissionError`.
 5. **SC-AU-05:** `Sales User` assigned to a Deal via active `ToDo` can update its status, but once the ToDo is cancelled, write access is revoked.
+
+
+---
+
+## 6. Playwright Headless Browser RBAC Enforcement Verification
+
+In addition to backend API permission tests, the Playwright end-to-end browser automation suite (	ests/team/e2e/test_crm_use_cases_playwright.py) verifies UI-level role-based restrictions when authenticated as Sales User:
+
+| Test Identifier | UI Restriction Under Test | Expected Browser Behavior | Verification Method |
+| :--- | :--- | :--- | :--- |
+| **	est_playwright_rbac_sales_user_cannot_delete_deal** | Delete action on Deal document view | Delete button hidden or triggers HTTP 403 / PermissionError toast | Headless Playwright context as 
+ep@example.com |
+| **	est_playwright_rbac_sales_user_cannot_modify_fcrm_settings** | Access to /crm/settings administrative module | Navigation rejected or redirects to unauthorized page | SPA route guard and API write refusal |
+| **	est_playwright_rbac_sales_user_cannot_create_deal_status_master** | Creation of pipeline stage masters in DocType | Add button disabled; POST rejected by backend | REST API verification & DOM inspection |
+| **	est_playwright_rbac_sales_user_cannot_access_system_desk_user_doctype** | System-level Desk User administration | Access forbidden; redirected to CRM app root | URL navigation and route guard assertion |
