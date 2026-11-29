@@ -13,7 +13,7 @@ def build_synthetic_deal(overrides: Dict[str, Any] = None) -> Dict[str, Any]:
         "doctype": "CRM Deal",
         "name": f"DEAL-{uid}",
         "lead": None,
-        "organization": f"Enterprise Corp {uid}",
+        "organization": None,
         "status": "Qualification",
         "deal_owner": "rep@example.com",
         "deal_value": 25000.0,

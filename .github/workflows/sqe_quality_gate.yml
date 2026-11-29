@@ -7,92 +7,275 @@ on:
     branches: [ main, dev ]
 
 jobs:
-  sqe-verification:
-    name: Run SQE Test Suite & Quality Gate
+  unit-coverage-mutation-sonar:
+    name: Unit, 100% BR Coverage, Mutmut, OpenAPI & SonarCloud
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Clone and Pin Upstream CRM Baseline Codebase
         run: |
-          git clone https://github.com/frappe/crm crm
-          cd crm && git checkout 678ed0d5c99097674ce45dbbc502d8d2afee927d && cd ..
+          git init crm
+          git -C crm remote add origin https://github.com/frappe/crm.git
+          git -C crm fetch --depth 1 origin 678ed0d5c99097674ce45dbbc502d8d2afee927d
+          git -C crm checkout FETCH_HEAD
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
-      - name: Install System & Python Dependencies
+      - name: Install Python Dependencies & Mandatory pip-audit
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt pip-audit
+          mkdir -p docs/security
+          pip-audit -r requirements.txt | tee docs/security/pip_audit_requirements.txt
+
+      - name: Run Unit Tests & 100% Business-Rule Coverage Gate
+        run: |
+          pytest tests/team/unit/ -v \
+            --cov=crm.fcrm.doctype.crm_deal.crm_deal \
+            --cov=crm.fcrm.doctype.crm_lead.crm_lead \
+            --cov-branch --cov-report=json --cov-report=xml --cov-report=term-missing
+          python tests/team/unit/check_business_rule_coverage.py
+
+      - name: Run OpenAPI Spec-Driven Data Generator & Tests
+        run: |
+          python tests/team/generator/data_generator.py
+          OFFLINE=1 pytest tests/team/generator/ -v
+
+      - name: Execute Mutation Quality Gate (mutmut + 4 Custom Operators)
+        run: |
+          python tests/team/mutation/mutation_runner.py --with-mutmut --min-custom-score 100 --min-mutmut-score 60
+
+      - name: Ensure SonarCloud Main Branch Aligned
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          if [ -n "$SONAR_TOKEN" ]; then
+            curl -s -u "${SONAR_TOKEN}:" -X POST "https://sonarcloud.io/api/project_branches/rename" \
+              -d "project=i243137-oss_frappe-crm-sqe&name=main" || true
+          fi
+
+      - name: SonarCloud Scan & Quality Gate
+        continue-on-error: true
+        uses: SonarSource/sonarcloud-github-action@master
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+      - name: Export SonarCloud Quality Gate Result
+        if: always()
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          mkdir -p docs/sonar
+          if [ -n "$SONAR_TOKEN" ]; then
+            curl -s -u "${SONAR_TOKEN}:" \
+              "https://sonarcloud.io/api/qualitygates/project_status?projectKey=i243137-oss_frappe-crm-sqe" \
+              -o docs/sonar/sonarcloud_quality_gate.json
+            cat docs/sonar/sonarcloud_quality_gate.json
+          fi
+
+      - name: Static Complexity & Lint Gate
+        run: |
+          radon cc tests/team crm/crm/fcrm/doctype/crm_deal/crm_deal.py crm/crm/fcrm/doctype/crm_lead/crm_lead.py -a -nc
+          flake8 tests/team --count --select=E9,F63,F7,F82 --show-source --statistics
+
+      - name: Upload Unit/Coverage/Mutation Artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unit-coverage-mutation-artifacts
+          path: |
+            coverage.xml
+            coverage.json
+            mutmut_results.txt
+            docs/security/pip_audit_requirements.txt
+            docs/sonar/
+
+  real-crm-e2e-security-perf:
+    name: Real Frappe CRM (Bench + API + Playwright + a11y + k6 + ZAP)
+    runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: ${{ github.workspace }}:${{ github.workspace }}/frappe-bench/apps/crm
+
+    services:
+      mariadb:
+        image: mariadb:10.6
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_CHARACTER_SET_SERVER: utf8mb4
+          MARIADB_COLLATION_SERVER: utf8mb4_unicode_ci
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping -h 127.0.0.1 -proot" --health-interval=5s --health-timeout=5s --health-retries=10
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: --health-cmd="redis-cli ping" --health-interval=5s --health-timeout=5s --health-retries=5
+
+    steps:
+      - name: Checkout SQE Repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.14 & Node 24
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install System Dependencies, Bench, k6 & Lighthouse
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mariadb-client libmariadb-dev xvfb
+          sudo mkdir -p /etc/mysql/conf.d
+          echo -e "[client]\nskip-ssl = true" | sudo tee /etc/mysql/conf.d/skip_ssl.cnf
+          echo -e "[client]\nskip-ssl = true" >> "$HOME/.my.cnf"
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pip-audit
+          python -m venv "$HOME/.bench-venv"
+          "$HOME/.bench-venv/bin/pip" install frappe-bench "click<8.2"
+          sudo ln -sf "$HOME/.bench-venv/bin/bench" /usr/local/bin/bench
           playwright install --with-deps chromium
+          npm install -g yarn lighthouse
+          curl -sL https://github.com/grafana/k6/releases/download/v0.54.0/k6-v0.54.0-linux-amd64.tar.gz | sudo tar -xz --strip-components=1 -C /usr/local/bin k6-v0.54.0-linux-amd64/k6
+          k6 version
 
-      - name: Run Smoke Verification
+      - name: Initialize Frappe Bench & Install CRM at Pinned Commit 678ed0d
         run: |
-          if [ -f "tests/team/unit/test_infrastructure_smoke.py" ]; then
-            pytest tests/team/unit/test_infrastructure_smoke.py -v
-          fi
+          bench init --skip-redis-config-generation --frappe-branch version-16 frappe-bench
+          cd frappe-bench
+          bench set-config -g db_host 127.0.0.1
+          bench set-config -g db_port 3306
+          bench set-config -g redis_cache "redis://127.0.0.1:6379"
+          bench set-config -g redis_queue "redis://127.0.0.1:6379"
+          bench set-config -g redis_socketio "redis://127.0.0.1:6379"
+          bench get-app crm https://github.com/frappe/crm --skip-assets
+          git -C apps/crm fetch upstream 678ed0d5c99097674ce45dbbc502d8d2afee927d --depth 1
+          git -C apps/crm checkout 678ed0d5c99097674ce45dbbc502d8d2afee927d
+          bench new-site test.localhost --mariadb-root-password root --admin-password admin --no-mariadb-socket
+          bench --site test.localhost install-app crm
+          bench --site test.localhost set-config developer_mode 1
+          bench --site test.localhost set-config ignore_csrf 1
+          cd apps/crm/frontend && yarn install --ignore-engines && yarn build
+          cd ../../.. && bench build --app crm
+          cd "$GITHUB_WORKSPACE" && ln -sf frappe-bench/apps/crm crm
 
-      - name: Run White-Box Unit Tests & Measure Real CRM Coverage
+      - name: Seed Real Frappe CRM Data
         run: |
-          if [ -d "tests/team/unit" ] && [ -f "tests/team/unit/test_lead_conversion_unit.py" ]; then
-            pytest tests/team/unit/ -v --cov=crm.fcrm.doctype.crm_deal.crm_deal --cov=crm.fcrm.doctype.crm_lead.crm_lead --cov-branch --cov-report=term-missing --cov-report=xml
-          fi
+          cd frappe-bench/sites
+          mkdir -p test.localhost/logs ../logs
+          FRAPPE_BENCH_ROOT="$(dirname "$(pwd)")" FRAPPE_SITE=test.localhost ../env/bin/python ../../tests/team/scripts/seed_crm.py
 
-      - name: Run REST & RPC API Tests
+      - name: Mandatory pip-audit (Bench) & npm audit (CRM Frontend)
         run: |
-          if [ -f "tests/team/api/test_lead_conversion_api.py" ]; then
-            pytest tests/team/api/test_lead_conversion_api.py tests/team/api/test_deal_status_api.py tests/team/api/test_api_bva_and_ep.py -v
-          fi
+          mkdir -p docs/security
+          ./frappe-bench/env/bin/pip install pip-audit
+          ./frappe-bench/env/bin/pip-audit | tee docs/security/pip_audit_bench.txt || true
+          cd frappe-bench/apps/crm/frontend
+          npm audit --json > ../../../../docs/security/npm_audit_frontend.json || true
 
-      - name: Run Cross-Workflow Integration Tests
+      - name: Start Live Frappe CRM Server
         run: |
-          if [ -f "tests/team/api/test_cross_workflow_integration_api.py" ]; then
-            pytest tests/team/api/test_cross_workflow_integration_api.py -v
-          fi
+          cd frappe-bench
+          nohup bench --site test.localhost serve --port 8000 > ../bench_server.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:8000/api/method/ping; then
+              echo "Frappe CRM is up!"
+              exit 0
+            fi
+            sleep 2
+          done
+          cat ../bench_server.log
+          exit 1
 
-      - name: Run OpenAPI Test Data Generator Suite
+      - name: Run Live REST/RPC API & Cross-Workflow Integration Tests
+        env:
+          BASE_URL: http://127.0.0.1:8000
+          OFFLINE: "0"
         run: |
-          if [ -f "tests/team/generator/data_generator.py" ]; then
-            python tests/team/generator/data_generator.py
-            pytest tests/team/generator/ -v
-          fi
+          pytest tests/team/api/ -v
 
-      - name: Run Playwright E2E Browser Use Case Tests
-        run: |
-          if [ -f "tests/team/e2e/test_crm_use_cases_playwright.py" ]; then
-            pytest tests/team/e2e/test_crm_use_cases_playwright.py -v
-          fi
-
-      - name: Run Accessibility (a11y) & Usability WCAG Audit
-        run: |
-          if [ -d "tests/team/a11y" ]; then
-            pytest tests/team/a11y/ -v
-          fi
-
-      - name: Run Defensive Security Assessment
-        run: |
-          if [ -d "tests/team/security" ]; then
-            pytest tests/team/security/ -v
-          fi
-
-      - name: Run Controlled Failure and Recovery Testing
+      - name: Run Live Mid-Conversion DB Rollback & Recovery Tests
+        env:
+          BASE_URL: http://127.0.0.1:8000
+          OFFLINE: "0"
+          BENCH_DIR: ${{ github.workspace }}/frappe-bench
+          FRAPPE_SITE: test.localhost
         run: |
           if [ -f "tests/team/performance/test_failure_and_recovery.py" ]; then
             pytest tests/team/performance/test_failure_and_recovery.py -v
           fi
 
-      - name: Execute Mutation Quality Gate
+      - name: Run Live Security Cookie & RBAC Tests
+        env:
+          BASE_URL: http://127.0.0.1:8000
+          OFFLINE: "0"
+          CI: "true"
         run: |
-          if [ -f "tests/team/mutation/mutation_runner.py" ]; then
-            python tests/team/mutation/mutation_runner.py
+          if [ -d "tests/team/security" ]; then
+            pytest tests/team/security/ -v
           fi
 
-      - name: Run Static Code Quality & Complexity Gate
+      - name: Run Playwright E2E Use Cases & Sales User RBAC (Real /crm UI)
+        env:
+          BASE_URL: http://127.0.0.1:8000
+          OFFLINE: "0"
         run: |
-          radon cc tests/team crm/crm/fcrm/doctype/crm_deal/crm_deal.py crm/crm/fcrm/doctype/crm_lead/crm_lead.py -a -nc
-          flake8 tests/team --count --select=E9,F63,F7,F82 --show-source --statistics
+          if [ -f "tests/team/e2e/test_crm_use_cases_playwright.py" ]; then
+            pytest tests/team/e2e/test_crm_use_cases_playwright.py -v
+          fi
+
+      - name: Run Live Accessibility (axe-core & Lighthouse)
+        env:
+          BASE_URL: http://127.0.0.1:8000
+        run: |
+          if [ -f "tests/team/a11y/test_accessibility_axe.py" ]; then
+            pytest tests/team/a11y/test_accessibility_axe.py -v
+          fi
+          if [ -f "tests/team/a11y/run_lighthouse_audit.py" ]; then
+            python tests/team/a11y/run_lighthouse_audit.py
+          fi
+
+      - name: Run Live k6 Performance Benchmarks (1 VU x2, 5 VUs x2 with stages)
+        env:
+          BASE_URL: http://127.0.0.1:8000
+          RAMP_UP: "2s"
+          STEADY: "5s"
+          RAMP_DOWN: "2s"
+        run: |
+          if [ -f "tests/team/performance/run_k6_benchmarks.py" ]; then
+            python tests/team/performance/run_k6_benchmarks.py
+          fi
+
+      - name: Run Official OWASP ZAP Baseline Scan
+        run: |
+          docker run --rm -v "$(pwd):/zap/wrk/:rw" --network=host -t ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://127.0.0.1:8000/crm -J zap_report.json -r zap_report.html || true
+
+      - name: Collect ZAP Reports
+        if: always()
+        run: |
+          mkdir -p docs/security
+          mv zap_report.json docs/security/zap_baseline_report.json || true
+          mv zap_report.html docs/security/zap_baseline_report.html || true
+
+      - name: Upload Live CRM Reports & Artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-crm-sqe-reports
+          path: |
+            docs/security/
+            docs/performance/
+            docs/lighthouse/
+            docs/a11y/

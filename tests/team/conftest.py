@@ -14,11 +14,14 @@ import pytest
 # Ensure project root and crm directory are on sys.path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 CRM_PATH = PROJECT_ROOT / "crm"
+BENCH_CRM = PROJECT_ROOT / "frappe-bench" / "apps" / "crm"
 
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 if str(CRM_PATH) not in sys.path:
     sys.path.insert(0, str(CRM_PATH))
+if str(BENCH_CRM) not in sys.path:
+    sys.path.insert(0, str(BENCH_CRM))
 
 # Initialize mock frappe environment before importing any CRM modules
 from tests.team.fixtures.mock_frappe import (

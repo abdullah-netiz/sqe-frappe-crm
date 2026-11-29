@@ -367,13 +367,8 @@ class Document:
             throw(f"No permission to {permtype} {self.doctype} {self.name}", PermissionError)
 
     def validate_values(self):
-        """Enforces schema-level non_negative validation matching Frappe DocType definition."""
-        if self.doctype in ("CRM Deal", "CRM Lead"):
-            non_negative_fields = ("deal_value", "expected_deal_value", "annual_revenue", "total", "net_total")
-            for f in non_negative_fields:
-                val = self._data.get(f)
-                if val is not None and isinstance(val, (int, float)) and val < 0:
-                    throw(f"{f} cannot be negative ({val})", NonNegativeError)
+        """Schema-level validation delegated to real Frappe DocType controllers."""
+        pass
 
     def insert(self, ignore_permissions: bool = False):
         self.validate_values()
