@@ -1,0 +1,46 @@
+[
+  {
+    "vus": 1,
+    "run": "1",
+    "base_url": "http://127.0.0.1:8000",
+    "total_requests": 135,
+    "rps": 14.69,
+    "latency_avg_ms": 21.45,
+    "latency_p95_ms": 36.04,
+    "latency_max_ms": 49.84,
+    "failure_rate_pct": 0
+  },
+  {
+    "vus": 1,
+    "run": "2",
+    "base_url": "http://127.0.0.1:8000",
+    "total_requests": 135,
+    "rps": 14.74,
+    "latency_avg_ms": 21.22,
+    "latency_p95_ms": 34.22,
+    "latency_max_ms": 46.49,
+    "failure_rate_pct": 0
+  },
+  {
+    "vus": 5,
+    "run": "1",
+    "base_url": "http://127.0.0.1:8000",
+    "total_requests": 417,
+    "rps": 45.12,
+    "latency_avg_ms": 38.19,
+    "latency_p95_ms": 82.93,
+    "latency_max_ms": 105.15,
+    "failure_rate_pct": 0
+  },
+  {
+    "vus": 5,
+    "run": "2",
+    "base_url": "http://127.0.0.1:8000",
+    "total_requests": 421,
+    "rps": 45.95,
+    "latency_avg_ms": 37.58,
+    "latency_p95_ms": 82.56,
+    "latency_max_ms": 109.1,
+    "failure_rate_pct": 0
+  }
+]
