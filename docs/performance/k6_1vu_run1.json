@@ -1,0 +1,181 @@
+{
+    "metrics": {
+        "http_req_connecting": {
+            "p(90)": 0.18103940000000002,
+            "p(95)": 0.1918056,
+            "avg": 0.13761433333333334,
+            "min": 0.077827,
+            "med": 0.117141,
+            "max": 0.606609
+        },
+        "http_reqs": {
+            "count": 135,
+            "rate": 14.692190634869824
+        },
+        "http_req_blocked": {
+            "max": 0.735919,
+            "p(90)": 0.25548940000000003,
+            "p(95)": 0.2692964,
+            "avg": 0.20094944444444443,
+            "min": 0.128874,
+            "med": 0.183812
+        },
+        "http_req_duration{expected_response:true}": {
+            "avg": 21.451308807407408,
+            "min": 9.506382,
+            "med": 11.5646,
+            "max": 49.837193,
+            "p(90)": 33.8908962,
+            "p(95)": 36.039887900000004
+        },
+        "http_req_waiting": {
+            "avg": 21.298812288888875,
+            "min": 9.367859,
+            "med": 11.430648,
+            "max": 49.637797,
+            "p(90)": 33.7447632,
+            "p(95)": 35.8748437
+        },
+        "http_req_tls_handshaking": {
+            "min": 0,
+            "med": 0,
+            "max": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0
+        },
+        "http_req_receiving": {
+            "p(90)": 0.11726680000000002,
+            "p(95)": 0.12273419999999999,
+            "avg": 0.09644640740740745,
+            "min": 0.054578,
+            "med": 0.094943,
+            "max": 0.337939
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 135,
+            "thresholds": {
+                "rate<0.05": false
+            },
+            "value": 0
+        },
+        "vus": {
+            "value": 1,
+            "min": 1,
+            "max": 1
+        },
+        "data_received": {
+            "count": 147678,
+            "rate": 16071.950582046711
+        },
+        "iteration_duration": {
+            "avg": 145.6594251290323,
+            "min": 143.087302,
+            "med": 144.83101,
+            "max": 162.710485,
+            "p(90)": 148.8073331,
+            "p(95)": 149.9578473
+        },
+        "iterations": {
+            "count": 62,
+            "rate": 6.747524587866142
+        },
+        "data_sent": {
+            "count": 66003,
+            "rate": 7183.175247950467
+        },
+        "http_req_duration": {
+            "avg": 21.451308807407408,
+            "min": 9.506382,
+            "med": 11.5646,
+            "max": 49.837193,
+            "p(90)": 33.8908962,
+            "p(95)": 36.039887900000004,
+            "thresholds": {
+                "p(95)<2000": false
+            }
+        },
+        "checks": {
+            "passes": 187,
+            "fails": 0,
+            "thresholds": {
+                "rate>0.95": false
+            },
+            "value": 1
+        },
+        "http_req_sending": {
+            "avg": 0.056050111111111106,
+            "min": 0.031457,
+            "med": 0.050857,
+            "max": 0.332505,
+            "p(90)": 0.06729,
+            "p(95)": 0.07415429999999999
+        },
+        "vus_max": {
+            "max": 1,
+            "value": 1,
+            "min": 1
+        }
+    },
+    "setup_data": {
+        "seededLeads": [
+            "CRM-LEAD-2026-00040",
+            "CRM-LEAD-2026-00041",
+            "CRM-LEAD-2026-00042",
+            "CRM-LEAD-2026-00043",
+            "CRM-LEAD-2026-00044",
+            "CRM-LEAD-2026-00045",
+            "CRM-LEAD-2026-00046",
+            "CRM-LEAD-2026-00047",
+            "CRM-LEAD-2026-00048",
+            "CRM-LEAD-2026-00049"
+        ],
+        "sidCookie": "18c2d8b6a9978cc2dd01391ea4f4803a270397e3f2d590804ac0c661"
+    },
+    "root_group": {
+        "groups": {
+            "setup": {
+                "name": "setup",
+                "path": "::setup",
+                "id": "5c0f8025f7e0b6654089e5b00e950f1a",
+                "groups": {},
+                "checks": {
+                        "setup login status 200": {
+                            "name": "setup login status 200",
+                            "path": "::setup::setup login status 200",
+                            "id": "ff4ef22313637ce7d86b89a3881b1e4e",
+                            "passes": 1,
+                            "fails": 0
+                        }
+                    }
+            }
+        },
+        "checks": {
+            "lead created 200": {
+                "name": "lead created 200",
+                "path": "::lead created 200",
+                "id": "f350b3ec2de5728f4c140ed180404ca2",
+                "passes": 62,
+                "fails": 0
+            },
+            "convert status is 200": {
+                "fails": 0,
+                "name": "convert status is 200",
+                "path": "::convert status is 200",
+                "id": "d58a6ff701ffd49d666b197317bb5207",
+                "passes": 62
+            },
+            "response has deal name": {
+                "name": "response has deal name",
+                "path": "::response has deal name",
+                "id": "102605891f3bd205846ee9a1822fd0a3",
+                "passes": 62,
+                "fails": 0
+            }
+        },
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e"
+    }
+}
