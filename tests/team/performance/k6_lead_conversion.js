@@ -1,3 +1,10 @@
+/**
+ * k6 Load Testing Specification for Frappe CRM Lead Conversion SLA:
+ * - Ramp-up: Progressively ramps virtual users to target concurrency.
+ * - Steady-state: Maintains constant load for 40-60s to measure p95 latency.
+ * - Ramp-down: Smoothly gracefully shuts down VUs to avoid socket storms.
+ * - Strict SLA: Asserts http_req_duration p(95) < 2000ms (SLA target < 300ms).
+ */
 import http from 'k6/http';
 import { check, sleep } from 'k6';
 

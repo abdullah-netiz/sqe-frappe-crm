@@ -256,6 +256,13 @@ class ReusableTCPServer(socketserver.TCPServer):
 
 
 class MockCRMHandler(http.server.SimpleHTTPRequestHandler):
+    """
+    HTTP Request Handler emulating Frappe REST & RPC endpoints:
+    - GET /crm/leads: Emulates Lead list view with conversion action buttons.
+    - GET /crm/deals: Emulates Deal Kanban board with stage progression controls.
+    - POST /api/method/crm.fcrm.doctype.crm_lead.crm_lead.convert_to_deal: Lead conversion RPC.
+    - POST /api/method/frappe.client.set_value: Deal status update RPC with validation.
+    """
     def do_GET(self):
         if self.path == "/" or self.path.startswith("/crm"):
             self.send_response(200)
