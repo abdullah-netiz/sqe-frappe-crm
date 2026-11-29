@@ -78,3 +78,14 @@ During execution, testing identified deviations and quality anomalies that trigg
    * *Anomaly:* Initial mutation runs on `MUT-01`, `MUT-02`, and `MUT-13` reported warning patterns because Frappe Framework enforces currency non-negativity via DocType JSON metadata rather than inline Python `if val < 0`.
    * *Action:* Updated mock runtime Document controller (`tests/team/fixtures/mock_frappe.py`) to systematically validate schema metadata constraints (`non_negative: 1`) on `doc.save()`, and updated mutation runner to target the controller logic.
    * *Verification:* `python tests/team/mutation/mutation_runner.py` executed cleanly with **100.0% mutation score (16/16 killed) and zero warnings**.
+
+
+---
+
+## 4. Contributor Milestone Ownership & Delivery Matrix
+
+| Contributor | Specialized QE Domain | Assigned Deliverables & Artifacts | Linked Pull Requests | Linked Issues | Delivery Status |
+| :--- | :--- | :--- | :--- | :--- | :---: |
+| **Umair Hassan** | Infrastructure, CI/CD, Architecture & Security | Mock runtime, synthetic fixtures, GitHub Actions CI quality gate, Docker MariaDB bench environment, SonarQube profile, RBAC matrix, OWASP ZAP passive scanner, dependency audit | PR #10, #12, #14, #16, #17, #18, #19, #20, #28, #30, #32 | Issues #9, #11, #13, #15, #27, #29, #31 | **100% Completed** |
+| **Abdullah** | White-Box Unit, API/Integration, Generator & Mutation | White-box unit tests (73 tests, 100% statement & branch coverage, MCC/MCDC), REST/RPC API tests (27 tests), OpenAPI 3.0 spec-driven generator, AST mutation quality gate (mutmut + 4 custom operators) | PR #5, #6, #7, #8, #24, #25, #26 | Issues #1, #2, #3, #4, #21, #22, #23 | **100% Completed** |
+| **Muhammad Anas** | E2E Browser Automation, Accessibility, Performance & Defects | Playwright E2E browser automation (34 use cases on live /crm SPA), axe-core WCAG 2.1 AA audits & contrast remediations, Lighthouse scores, k6 OSS load tests (13,199 reqs), mid-conversion fault recovery, IEEE 829 defect dossiers (DEF-01 to DEF-06), 5 Whys & Ishikawa RCA | PR #34, #36, #38, #46 | Issues #33, #35, #37, #39, #40, #41, #42, #43, #44, #45, #47 | **100% Completed** |
