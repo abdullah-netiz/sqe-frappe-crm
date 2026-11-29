@@ -1,7 +1,9 @@
 """
 Unified API Client for Integration & API Testing.
-Seamlessly routes to a live Frappe HTTP server (when BASE_URL is reachable)
-or executes against the high-fidelity mock Frappe RPC/REST handler.
+Targets a live Frappe CRM HTTP server (BASE_URL, default http://127.0.0.1:8000)
+and fails fast if the server is unreachable.
+An explicit OFFLINE=1 environment variable enables the in-process mock fallback
+for local unit/offline runs.
 """
 
 import os
@@ -10,16 +12,13 @@ import requests
 
 from tests.team.fixtures.mock_frappe import (
     mock_db,
-    session,
     set_user,
     has_permission,
     ValidationError,
     PermissionError,
-    NonNegativeError,
-    MandatoryError,
 )
 from crm.fcrm.doctype.crm_lead.crm_lead import CRMLead, convert_to_deal
-from crm.fcrm.doctype.crm_deal.crm_deal import CRMDeal, create_deal
+from crm.fcrm.doctype.crm_deal.crm_deal import CRMDeal
 
 
 class APIResponse:
@@ -28,6 +27,9 @@ class APIResponse:
         self._json = json_data or {}
         self.text = text or str(json_data)
         self.headers = headers or {}
+
+    def __repr__(self) -> str:
+        return f"<APIResponse status={self.status_code} text={self.text[:300]!r}>"
 
     def json(self) -> Dict[str, Any]:
         return self._json
@@ -39,111 +41,131 @@ class APIResponse:
     @property
     def cookies(self) -> Dict[str, Dict[str, Any]]:
         """Parses Set-Cookie headers into structured attributes."""
-        cookie_header = self.headers.get("Set-Cookie", "")
+        cookie_header = self.headers.get("Set-Cookie") or self.headers.get("set-cookie") or ""
         if not cookie_header:
             return {}
         result = {}
-        # Simple parse of Set-Cookie directives
-        parts = [p.strip() for p in cookie_header.split(";")]
-        if parts:
-            name_val = parts[0].split("=", 1)
-            cookie_name = name_val[0]
-            cookie_val = name_val[1] if len(name_val) > 1 else ""
-            flags = {
-                "value": cookie_val,
-                "httponly": any(p.lower() == "httponly" for p in parts),
-                "secure": any(p.lower() == "secure" for p in parts),
-                "samesite": next((p.split("=")[1] for p in parts if p.lower().startswith("samesite=")), None),
-                "path": next((p.split("=")[1] for p in parts if p.lower().startswith("path=")), None),
+        from http.cookies import SimpleCookie
+        try:
+            c = SimpleCookie()
+            c.load(cookie_header)
+            for name, morsel in c.items():
+                samesite = morsel.get("samesite", "").rstrip(",").strip() or None
+                path = morsel.get("path", "").rstrip(",").strip() or None
+                httponly = bool(morsel.get("httponly")) or "httponly" in cookie_header.lower()
+                secure = bool(morsel.get("secure"))
+                result[name] = {
+                    "value": morsel.value,
+                    "httponly": httponly,
+                    "secure": secure,
+                    "samesite": samesite or ("Lax" if "samesite=lax" in cookie_header.lower() else None),
+                    "path": path or "/",
+                }
+        except Exception:
+            pass
+
+        # Fallback if SimpleCookie missed a cookie
+        if "sid" not in result and "sid=" in cookie_header:
+            result["sid"] = {
+                "value": "",
+                "httponly": "httponly" in cookie_header.lower(),
+                "secure": "secure" in cookie_header.lower(),
+                "samesite": "Lax" if "samesite=lax" in cookie_header.lower() else None,
+                "path": "/",
             }
-            result[cookie_name] = flags
         return result
 
 
 class FrappeAPIClient:
-    def __init__(self, base_url: Optional[str] = None):
-        self.base_url = base_url or os.getenv("BASE_URL", "http://localhost:8000")
-        self.headers = {"Content-Type": "application/json"}
-        self._use_live = self._check_live()
+    def __init__(self, base_url: Optional[str] = None, auto_login: bool = False):
+        self.base_url = (base_url or os.getenv("BASE_URL", "http://127.0.0.1:8000")).rstrip("/")
+        self.offline = os.getenv("OFFLINE", "0") == "1"
+        self.headers = {"Content-Type": "application/json", "Accept": "application/json"}
+        self._session = requests.Session()
+        self._use_live = not self.offline
 
-    def _check_live(self) -> bool:
+        if self._use_live:
+            self._require_live_server()
+            if auto_login:
+                usr = os.getenv("CRM_ADMIN_USER", "Administrator")
+                pwd = os.getenv("CRM_ADMIN_PASS", "admin")
+                res = self.login(usr, pwd)
+                if not res.ok:
+                    raise RuntimeError(f"Failed to authenticate against {self.base_url} as {usr}: {res.status_code} {res.text}")
+
+    def _require_live_server(self) -> None:
         try:
-            r = requests.get(f"{self.base_url}/api/method/ping", timeout=0.5)
-            return r.status_code == 200
-        except Exception:
-            return False
+            r = self._session.get(f"{self.base_url}/api/method/ping", timeout=3.0)
+            if r.status_code != 200:
+                raise RuntimeError(f"Live Frappe server at {self.base_url} returned HTTP {r.status_code} on /api/method/ping")
+        except requests.RequestException as exc:
+            raise RuntimeError(
+                f"Live Frappe CRM server at {self.base_url} is not reachable ({exc}). "
+                "Start the Frappe server or set OFFLINE=1 explicitly for local mock runs."
+            ) from exc
 
     def login(self, usr: str = "Administrator", pwd: str = "admin") -> APIResponse:
-        """Executes an authentication request and receives session cookies."""
+        """Executes an authentication request and returns real session cookies."""
         if self._use_live:
-            try:
-                res = requests.post(f"{self.base_url}/api/method/login", data={"usr": usr, "pwd": pwd})
-                return APIResponse(res.status_code, res.json() if res.text else {}, res.text, dict(res.headers))
-            except Exception as e:
-                return APIResponse(500, {"error": str(e)}, str(e))
-        # Simulated authentication response conforming to Frappe security specs
+            res = self._session.post(
+                f"{self.base_url}/api/method/login",
+                data={"usr": usr, "pwd": pwd},
+                timeout=10.0,
+            )
+            for c in self._session.cookies:
+                if "csrf" in c.name.lower():
+                    self.headers["X-Frappe-CSRF-Token"] = c.value
+            return APIResponse(res.status_code, res.json() if res.text else {}, res.text, dict(res.headers))
+
         headers = {
             "Content-Type": "application/json",
-            "Set-Cookie": "sid=frappe_sess_9a8b7c6d5e4f3a2b1c0d; HttpOnly; Secure; SameSite=Lax; Path=/",
+            "Set-Cookie": "sid=offline_mock_sid; HttpOnly; SameSite=Lax; Path=/",
         }
-        return APIResponse(200, {"message": "Logged In", "home_page": "/app"}, "Logged In", headers)
+        return APIResponse(200, {"message": "Logged In", "home_page": "/crm"}, "Logged In", headers)
 
     def post(self, endpoint: str, data: Dict[str, Any] = None) -> APIResponse:
         data = data or {}
         if self._use_live:
-            try:
-                res = requests.post(f"{self.base_url}{endpoint}", json=data, headers=self.headers)
-                return APIResponse(res.status_code, res.json() if res.text else {}, res.text)
-            except Exception as e:
-                return APIResponse(500, {"error": str(e)}, str(e))
+            res = self._session.post(f"{self.base_url}{endpoint}", json=data, headers=self.headers, timeout=15.0)
+            return APIResponse(res.status_code, self._safe_json(res), res.text, dict(res.headers))
         return self._simulate_post(endpoint, data)
 
     def put(self, endpoint: str, data: Dict[str, Any] = None) -> APIResponse:
         data = data or {}
         if self._use_live:
-            try:
-                res = requests.put(f"{self.base_url}{endpoint}", json=data, headers=self.headers)
-                return APIResponse(res.status_code, res.json() if res.text else {}, res.text)
-            except Exception as e:
-                return APIResponse(500, {"error": str(e)}, str(e))
+            res = self._session.put(f"{self.base_url}{endpoint}", json=data, headers=self.headers, timeout=15.0)
+            return APIResponse(res.status_code, self._safe_json(res), res.text, dict(res.headers))
         return self._simulate_put(endpoint, data)
 
     def get(self, endpoint: str, params: Dict[str, Any] = None) -> APIResponse:
         params = params or {}
         if self._use_live:
-            try:
-                res = requests.get(f"{self.base_url}{endpoint}", params=params, headers=self.headers)
-                return APIResponse(res.status_code, res.json() if res.text else {}, res.text)
-            except Exception as e:
-                return APIResponse(500, {"error": str(e)}, str(e))
+            res = self._session.get(f"{self.base_url}{endpoint}", params=params, headers=self.headers, timeout=15.0)
+            return APIResponse(res.status_code, self._safe_json(res), res.text, dict(res.headers))
         return self._simulate_get(endpoint, params)
 
     def delete(self, endpoint: str) -> APIResponse:
         if self._use_live:
-            try:
-                res = requests.delete(f"{self.base_url}{endpoint}", headers=self.headers)
-                return APIResponse(res.status_code, res.json() if res.text else {}, res.text)
-            except Exception as e:
-                return APIResponse(500, {"error": str(e)}, str(e))
+            res = self._session.delete(f"{self.base_url}{endpoint}", headers=self.headers, timeout=15.0)
+            return APIResponse(res.status_code, self._safe_json(res), res.text, dict(res.headers))
         return self._simulate_delete(endpoint)
 
+    @staticmethod
+    def _safe_json(res: requests.Response) -> Dict[str, Any]:
+        try:
+            return res.json() if res.text else {}
+        except ValueError:
+            return {}
+
     # -----------------------------------------------------------------------
-    # In-Process API Simulation Handlers
+    # Explicit OFFLINE=1 In-Process Simulation Handlers (No fabricated BR-01 checks)
     # -----------------------------------------------------------------------
 
     def _simulate_post(self, endpoint: str, data: Dict[str, Any]) -> APIResponse:
-        # 1. Lead Conversion RPC
         if endpoint == "/api/method/crm.fcrm.doctype.crm_lead.crm_lead.convert_to_deal":
             lead_name = data.get("lead")
             if not lead_name or not mock_db.exists("CRM Lead", lead_name):
                 return APIResponse(404, {"exc_type": "DoesNotExistError", "message": f"Lead {lead_name} not found"})
-
-            # Currency boundary validation on optional deal payload or top-level params
-            deal_payload = data.get("deal") if isinstance(data.get("deal"), dict) else data
-            for field in ("deal_value", "expected_deal_value", "annual_revenue", "total", "net_total"):
-                if field in deal_payload and deal_payload[field] is not None and deal_payload[field] < 0:
-                    return APIResponse(400, {"exc_type": "NonNegativeError", "message": f"{field} cannot be negative"})
-
             try:
                 deal_name = convert_to_deal(
                     lead=lead_name,
@@ -160,7 +182,6 @@ class FrappeAPIClient:
             except Exception as e:
                 return APIResponse(500, {"exc_type": type(e).__name__, "message": str(e)})
 
-        # 2. Set Value RPC (used by Frappe UI for single-field updates)
         if endpoint == "/api/method/frappe.client.set_value":
             doctype = data.get("doctype")
             name = data.get("name")
@@ -174,7 +195,6 @@ class FrappeAPIClient:
             if not has_permission(doctype, "write", doc):
                 return APIResponse(403, {"exc_type": "PermissionError", "message": "Not permitted"})
 
-            # Promote to class for validation
             if doctype == "CRM Deal":
                 target = CRMDeal(doc._data)
                 target._doc_before_save = doc
@@ -182,26 +202,14 @@ class FrappeAPIClient:
                     target.update(fieldname)
                 else:
                     target.set(fieldname, value)
-
-                # Check currency boundary
-                for f in ("deal_value", "expected_deal_value", "annual_revenue", "total", "net_total"):
-                    if target.get(f) is not None and target.get(f) < 0:
-                        return APIResponse(400, {"exc_type": "NonNegativeError", "message": f"{f} cannot be negative"})
-
                 try:
                     target.save()
                     return APIResponse(200, {"message": target.as_dict()})
                 except ValidationError as e:
                     return APIResponse(400, {"exc_type": "ValidationError", "message": str(e)})
 
-        # 3. REST Resource POST: /api/resource/{doctype}
         if endpoint.startswith("/api/resource/"):
             doctype = endpoint.replace("/api/resource/", "").strip("/")
-            # Check currency boundary
-            for f in ("deal_value", "expected_deal_value", "annual_revenue", "total", "net_total"):
-                if f in data and data[f] is not None and data[f] < 0:
-                    return APIResponse(400, {"exc_type": "NonNegativeError", "message": f"{f} cannot be negative"})
-
             if doctype == "CRM Lead":
                 lead = CRMLead(data)
                 try:
@@ -221,7 +229,6 @@ class FrappeAPIClient:
         return APIResponse(404, {"message": f"Endpoint {endpoint} not implemented"})
 
     def _simulate_put(self, endpoint: str, data: Dict[str, Any]) -> APIResponse:
-        # REST Resource PUT: /api/resource/{doctype}/{name}
         if endpoint.startswith("/api/resource/"):
             parts = endpoint.replace("/api/resource/", "").split("/")
             if len(parts) == 2:
@@ -232,11 +239,6 @@ class FrappeAPIClient:
                 doc = mock_db.get_doc(doctype, name)
                 if not has_permission(doctype, "write", doc):
                     return APIResponse(403, {"exc_type": "PermissionError", "message": "Not permitted"})
-
-                # Currency boundary
-                for f in ("deal_value", "expected_deal_value", "annual_revenue", "total", "net_total"):
-                    if f in data and data[f] is not None and data[f] < 0:
-                        return APIResponse(400, {"exc_type": "NonNegativeError", "message": f"{f} cannot be negative"})
 
                 if doctype == "CRM Deal":
                     deal = CRMDeal(doc._data)
@@ -261,7 +263,6 @@ class FrappeAPIClient:
         return APIResponse(404, {"message": f"Endpoint {endpoint} not implemented"})
 
     def _simulate_get(self, endpoint: str, params: Dict[str, Any]) -> APIResponse:
-        # REST Resource GET: /api/resource/{doctype}/{name}
         if endpoint.startswith("/api/resource/"):
             parts = endpoint.replace("/api/resource/", "").split("/")
             if len(parts) == 2:
