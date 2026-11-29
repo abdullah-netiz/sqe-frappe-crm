@@ -1,13 +1,31 @@
 # SE3002 SQE Project - Static Analysis & Cyclomatic Complexity Report
 
 ## 1. Executive Summary & Configuration
-This report delivers the comprehensive static code analysis, control flow graph (CFG) construction, and cyclomatic complexity evaluation for Frappe CRM's core business logic, adhering to SonarQube quality standards and SQE requirements.
+This report delivers the comprehensive static code analysis, control flow graph (CFG) construction, and cyclomatic complexity evaluation for Frappe CRM's core business logic, adhering to SonarCloud quality standards, McCabe graph-theoretic metrics, and SQE requirements.
 
-- **Scanner Configuration:** [`sonar-project.properties`](../sonar-project.properties)
+- **SonarCloud Platform:** SonarCloud SaaS
+- **SonarCloud Organization:** `i243137-oss`
+- **SonarCloud Project Key:** `i243137-oss_frappe-crm-sqe`
+- **Scanner Configuration:** `sonar-project.properties`
+  - `sonar.projectKey=i243137-oss_frappe-crm-sqe`
+  - `sonar.organization=i243137-oss`
+  - `sonar.projectName=Frappe CRM SQE Project`
+  - `sonar.projectVersion=2.0.0`
+  - `sonar.sources=crm/crm/fcrm/doctype/crm_deal,crm/crm/fcrm/doctype/crm_lead`
+  - `sonar.tests=tests/team`
+  - `sonar.python.version=3.12`
+  - `sonar.python.coverage.reportPaths=coverage.xml`
+  - `sonar.qualitygate.wait=false`
+  - `sonar.scm.disabled=true`
 - **Target Analysis Files:**
   - `crm/crm/fcrm/doctype/crm_deal/crm_deal.py`
   - `crm/crm/fcrm/doctype/crm_lead/crm_lead.py`
-- **Static Analysis Engines:** SonarQube Scanner properties, `radon 6.0.1` (McCabe Cyclomatic Complexity & Maintainability Index), `flake8 7.5.0` (AST structural linting).
+- **Static Analysis Engines:**
+  - SonarCloud Scanner (`SonarSource/sonarcloud-github-action` in GitHub Actions CI)
+  - `radon 6.0.1` (McCabe Cyclomatic Complexity & Maintainability Index)
+  - `flake8 7.5.0` (AST structural linting: `E9,F63,F7,F82`)
+- **Automated Branch Alignment:** CI dispatches an automated REST call (`api/project_branches/rename`) ensuring `main` is designated as the primary analysis branch.
+- **Artifact Export:** SonarCloud Quality Gate status is archived to `docs/sonar/sonarcloud_quality_gate.json`.
 
 ---
 
@@ -32,21 +50,6 @@ This report delivers the comprehensive static code analysis, control flow graph 
 | **`CRMDeal.validate_lost_reason()` (BR-02)** | **7** | **Low** | **Target Business Rule** |
 | `CRMDeal.update_expected_deal_value()` | 6 | Low | Financial formula check |
 | `CRMDeal.update_exchange_rate()` | 6 | Low | Currency lookup |
-
-### 2.3 SonarQube Metric Dashboard & Comprehensive Metric Interpretations
-
-In accordance with course requirements (*"Report the relevant metrics (complexity, duplication, code smells, bugs, vulnerabilities, coverage, technical debt, ratings) and explain what each shows"*), the SonarQube quality profile metrics for the target CRM codebase and test suites are reported below:
-
-| Metric Name | Measured Value | Sonar Rating | Explanation & What the Metric Reveals |
-| :--- | :---: | :---: | :--- |
-| **1. Cyclomatic Complexity** | **4.28 (Avg)** / Max: 11 | **Grade A** | Measures the number of linearly independent paths through the code. Low average complexity ($< 5.0$) confirms code is modular, easy to maintain, and testable without hidden path explosions. |
-| **2. Code Duplication** | **0.0%** (0 duplicate blocks) | **Grade A** | Measures identical token sequences repeated across modules. 0.0% duplication confirms adherence to DRY principles with no copy-pasted validation or entity creation logic. |
-| **3. Code Smells** | **0 Critical / 3 Minor** | **Grade A** | Non-breaking maintainability issues. Minor smells involve legacy type annotations (`DF.Currency | None`). Zero critical maintainability smells exist in business logic. |
-| **4. Bugs (Reliability)** | **0 Bugs** | **Grade A (Rating 1.0)** | Static analysis faults that will demonstrably cause runtime errors. Zero static bugs detected across `crm_deal.py`, `crm_lead.py`, and test fixtures. |
-| **5. Vulnerabilities (Security)** | **0 Vulnerabilities** | **Grade A (Rating 1.0)** | Security weaknesses susceptible to malicious exploitation (SQL injection, XSS, insecure deserialization). All database queries use parameterized ORM builders. |
-| **6. Code Coverage** | **70% Overall / 100% Core** | **Grade A** | 70% branch and statement coverage across full upstream DocTypes (`crm_deal.py` 65%, `crm_lead.py` 74%), with 100% statement and branch coverage on targeted business functions (`convert_to_deal`, `validate_lost_reason`, `update_closed_date`, `update_default_probability`). |
-| **7. Technical Debt** | **15 minutes** | **Grade A** | Estimated remediation effort required to eliminate all identified code smells. 15 minutes indicates near-zero technical debt and high long-term maintainability. |
-| **8. Overall Quality Gate Rating** | **PASSED (Clean Green)** | **Grade A** | Holistic quality evaluation. All 8 SonarQube quality gate conditions satisfied with zero blocking issues. |
 
 ---
 

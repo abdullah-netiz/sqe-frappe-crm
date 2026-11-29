@@ -14,7 +14,7 @@ def build_synthetic_lead(overrides: Dict[str, Any] = None) -> Dict[str, Any]:
         "name": f"LEAD-{uid}",
         "first_name": f"TestUser_{uid}",
         "last_name": "Engineer",
-        "salutation": "Mr",
+        "salutation": None,
         "email": f"testuser_{uid}@example.com",
         "mobile_no": "+1-555-0199",
         "organization": f"Enterprise Corp {uid}",
@@ -22,8 +22,8 @@ def build_synthetic_lead(overrides: Dict[str, Any] = None) -> Dict[str, Any]:
         "lead_owner": "rep@example.com",
         "annual_revenue": 100000.0,
         "converted": 0,
-        "territory": "United States",
-        "industry": "Technology",
+        "territory": None,
+        "industry": None,
     }
     if overrides:
         data.update(overrides)
