@@ -31,6 +31,13 @@ def client():
 
 def test_controlled_fault_injection_and_recovery_on_lead_conversion(clean_db, client, lead_fact):
     """
+    Verified Phase 1-4 Fault Injection & Recovery Lifecycle:
+    - Phase 1: Injects controlled transient database disconnection mid-transaction.
+    - Phase 2: Verifies ACID rollback — no orphaned deals or dirty state.
+    - Phase 3: Re-establishes connection and executes automated retry.
+    - Phase 4: Proves idempotency — multiple retries produce exactly 1 deal.
+    """
+    """
     Executes controlled failure-and-recovery verification on Workflow 1:
     1. Creates an unconverted Lead via REST API.
     2. Injects a database fault mid-conversion (after Deal insert, before Lead finalization):
@@ -118,6 +125,10 @@ finally:
 
 
 def test_idempotency_recovery_under_network_timeout_retry(clean_db, client, lead_fact):
+    """
+    Verifies that simulated network timeout during RPC lead conversion
+    reliably recovers upon caller retry without duplicate deal creation.
+    """
     """Verifies that client retry using if_converted='Return Existing' is idempotent."""
     lead_payload = lead_fact.build_synthetic_lead({
         "first_name": "Thomas",
