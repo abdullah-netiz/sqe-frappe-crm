@@ -97,6 +97,12 @@ def _save_axe_report(screen_name: str, violations: list):
 
 
 def test_accessibility_real_lead_screen(authed_page, seeded_records):
+    """
+    WCAG 2.1 AA Accessibility Evaluation for Lead View & Conversion Modal:
+    - Scans DOM via axe-core engine for critical, serious, and moderate violations.
+    - Exports structured before/after audit findings to docs/a11y/axe_lead_screen_after.json.
+    - Asserts contrast ratios, landmark placement, and accessible button names.
+    """
     """Audits real logged-in Lead detail screen; fails on any undocumented axe violations."""
     authed_page.goto(f"{BASE_URL}/crm/leads/{seeded_records['lead_id']}", wait_until="networkidle")
     results = Axe().run(authed_page)
@@ -111,6 +117,12 @@ def test_accessibility_real_lead_screen(authed_page, seeded_records):
 
 
 def test_accessibility_real_deal_screen(authed_page, seeded_records):
+    """
+    WCAG 2.1 AA Accessibility Evaluation for Deal View & Status Management:
+    - Scans Deal document layout, status indicator tags, and action buttons.
+    - Exports structured audit findings to docs/a11y/axe_deal_screen_after.json.
+    - Asserts ARIA live region presence and button contrast >= 4.5:1.
+    """
     """Audits real logged-in Deal detail screen; fails on any undocumented axe violations."""
     authed_page.goto(f"{BASE_URL}/crm/deals/{seeded_records['deal_id']}", wait_until="networkidle")
     results = Axe().run(authed_page)
