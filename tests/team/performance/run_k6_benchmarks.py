@@ -21,6 +21,12 @@ BASE_URL = os.getenv("BASE_URL", "http://127.0.0.1:8000")
 
 
 def execute_k6_run(vus: int, run_id: str) -> dict:
+    """
+    Executes an isolated k6 load test run against Frappe CRM:
+    - Sets target VU concurrency and stage duration parameters.
+    - Captures raw performance metrics and exports run JSON to docs/performance/.
+    - Validates SLA threshold compliance on p95 latency and request error rates.
+    """
     os.makedirs(DOCS_PERF_DIR, exist_ok=True)
     json_summary_file = os.path.join(DOCS_PERF_DIR, f"k6_{vus}vu_run{run_id}.json")
 
