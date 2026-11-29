@@ -124,7 +124,7 @@ where $O$ is Optimistic effort (hours), $M$ is Most Likely effort (hours), and $
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
 | **1. Initial Repository Discovery & Baseline** | 4.0 hrs | 8.0 hrs | 14.0 hrs | **8.3 hrs** | **9.0 hrs** | $+0.7$ hrs | Extra time required to trace Frappe Desk routing and DocType JSON schema metadata. |
 | **2. Requirements, Business Rules & RTM** | 6.0 hrs | 10.0 hrs | 18.0 hrs | **10.7 hrs** | **11.5 hrs** | $+0.8$ hrs | Formal MCC (10 rows) and MC/DC truth table derivation required rigorous mathematical checking. |
-| **3. Test Infrastructure & Mock Framework** | 8.0 hrs | 14.0 hrs | 24.0 hrs | **14.7 hrs** | **16.0 hrs** | $+1.3$ hrs | Modeling Frappe Document lifecycle (`before_validate`, `validate_values`, `save_doc`) required in-depth mocking. |
+| **3. Test Infrastructure & Runtime Environment** | 8.0 hrs | 14.0 hrs | 24.0 hrs | **14.7 hrs** | **16.0 hrs** | $+1.3$ hrs | Establishing live Frappe Bench runtime, MariaDB/Redis containers, and test seeding harnesses. |
 | **4. White-Box Unit Testing (100% Coverage)** | 10.0 hrs | 18.0 hrs | 30.0 hrs | **18.7 hrs** | **17.5 hrs** | $-1.2$ hrs | Clear MCC test cases allowed efficient test implementation and fast verification. |
 | **5. API & Integration Testing (BVA & EP)** | 6.0 hrs | 12.0 hrs | 20.0 hrs | **12.3 hrs** | **13.0 hrs** | $+0.7$ hrs | Designing 3-point boundary fixtures on currency fields and cross-workflow pipeline. |
 | **6. Automated OpenAPI Data Generator** | 4.0 hrs | 8.0 hrs | 16.0 hrs | **8.7 hrs** | **8.0 hrs** | $-0.7$ hrs | OpenAPI 3.0 schema generation and JSON serialization completed smoothly. |
