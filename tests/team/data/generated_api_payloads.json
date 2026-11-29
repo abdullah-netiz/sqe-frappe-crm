@@ -2,16 +2,18 @@
   "metadata": {
     "specification": "docs/openapi_crm.yaml",
     "generator": "OpenAPIDataGenerator",
-    "version": "2.0.0",
+    "version": "3.0.0",
+    "spec_version": "2.0.0",
     "standards": [
       "OpenAPI 3.0",
       "3-Point BVA",
       "Equivalence Partitioning",
-      "Combinatorial"
+      "Schema-Driven"
     ]
   },
   "bva_currency": [
     {
+      "schema": "CRMDealInput",
       "field": "deal_value",
       "test_type": "BVA_MIN_BELOW",
       "value": -0.01,
@@ -19,6 +21,7 @@
       "description": "deal_value just below minimum boundary (-0.01)"
     },
     {
+      "schema": "CRMDealInput",
       "field": "deal_value",
       "test_type": "BVA_MIN_EXACT",
       "value": 0.0,
@@ -26,6 +29,7 @@
       "description": "deal_value exact minimum boundary (0.0)"
     },
     {
+      "schema": "CRMDealInput",
       "field": "deal_value",
       "test_type": "BVA_MIN_ABOVE",
       "value": 0.01,
@@ -35,6 +39,7 @@
   ],
   "bva_probability": [
     {
+      "schema": "CRMDealInput",
       "field": "probability",
       "test_type": "BVA_MIN_BELOW",
       "value": -0.1,
@@ -42,6 +47,7 @@
       "description": "probability just below minimum boundary (-0.1)"
     },
     {
+      "schema": "CRMDealInput",
       "field": "probability",
       "test_type": "BVA_MIN_EXACT",
       "value": 0.0,
@@ -49,6 +55,7 @@
       "description": "probability exact minimum boundary (0.0)"
     },
     {
+      "schema": "CRMDealInput",
       "field": "probability",
       "test_type": "BVA_MIN_ABOVE",
       "value": 0.1,
@@ -56,6 +63,7 @@
       "description": "probability just above minimum boundary (0.1)"
     },
     {
+      "schema": "CRMDealInput",
       "field": "probability",
       "test_type": "BVA_MAX_BELOW",
       "value": 99.9,
@@ -63,6 +71,7 @@
       "description": "probability just below maximum boundary (99.9)"
     },
     {
+      "schema": "CRMDealInput",
       "field": "probability",
       "test_type": "BVA_MAX_EXACT",
       "value": 100.0,
@@ -70,6 +79,249 @@
       "description": "probability exact maximum boundary (100.0)"
     },
     {
+      "schema": "CRMDealInput",
+      "field": "probability",
+      "test_type": "BVA_MAX_ABOVE",
+      "value": 100.1,
+      "expected_valid": false,
+      "description": "probability just above maximum boundary (100.1)"
+    }
+  ],
+  "all_numeric_bva": [
+    {
+      "schema": "ConvertLeadRequest",
+      "field": "deal_value",
+      "test_type": "BVA_MIN_BELOW",
+      "value": -0.01,
+      "expected_valid": false,
+      "description": "deal_value just below minimum boundary (-0.01)"
+    },
+    {
+      "schema": "ConvertLeadRequest",
+      "field": "deal_value",
+      "test_type": "BVA_MIN_EXACT",
+      "value": 0.0,
+      "expected_valid": true,
+      "description": "deal_value exact minimum boundary (0.0)"
+    },
+    {
+      "schema": "ConvertLeadRequest",
+      "field": "deal_value",
+      "test_type": "BVA_MIN_ABOVE",
+      "value": 0.01,
+      "expected_valid": true,
+      "description": "deal_value just above minimum boundary (0.01)"
+    },
+    {
+      "schema": "ConvertLeadRequest",
+      "field": "deal_value",
+      "test_type": "BVA_MAX_BELOW",
+      "value": 99999999.99,
+      "expected_valid": true,
+      "description": "deal_value just below maximum boundary (99999999.99)"
+    },
+    {
+      "schema": "ConvertLeadRequest",
+      "field": "deal_value",
+      "test_type": "BVA_MAX_EXACT",
+      "value": 100000000.0,
+      "expected_valid": true,
+      "description": "deal_value exact maximum boundary (100000000.0)"
+    },
+    {
+      "schema": "ConvertLeadRequest",
+      "field": "deal_value",
+      "test_type": "BVA_MAX_ABOVE",
+      "value": 100000000.01,
+      "expected_valid": false,
+      "description": "deal_value just above maximum boundary (100000000.01)"
+    },
+    {
+      "schema": "CRMDealInput",
+      "field": "deal_value",
+      "test_type": "BVA_MIN_BELOW",
+      "value": -0.01,
+      "expected_valid": false,
+      "description": "deal_value just below minimum boundary (-0.01)"
+    },
+    {
+      "schema": "CRMDealInput",
+      "field": "deal_value",
+      "test_type": "BVA_MIN_EXACT",
+      "value": 0.0,
+      "expected_valid": true,
+      "description": "deal_value exact minimum boundary (0.0)"
+    },
+    {
+      "schema": "CRMDealInput",
+      "field": "deal_value",
+      "test_type": "BVA_MIN_ABOVE",
+      "value": 0.01,
+      "expected_valid": true,
+      "description": "deal_value just above minimum boundary (0.01)"
+    },
+    {
+      "schema": "CRMDealInput",
+      "field": "expected_deal_value",
+      "test_type": "BVA_MIN_BELOW",
+      "value": -0.01,
+      "expected_valid": false,
+      "description": "expected_deal_value just below minimum boundary (-0.01)"
+    },
+    {
+      "schema": "CRMDealInput",
+      "field": "expected_deal_value",
+      "test_type": "BVA_MIN_EXACT",
+      "value": 0.0,
+      "expected_valid": true,
+      "description": "expected_deal_value exact minimum boundary (0.0)"
+    },
+    {
+      "schema": "CRMDealInput",
+      "field": "expected_deal_value",
+      "test_type": "BVA_MIN_ABOVE",
+      "value": 0.01,
+      "expected_valid": true,
+      "description": "expected_deal_value just above minimum boundary (0.01)"
+    },
+    {
+      "schema": "CRMDealInput",
+      "field": "probability",
+      "test_type": "BVA_MIN_BELOW",
+      "value": -0.1,
+      "expected_valid": false,
+      "description": "probability just below minimum boundary (-0.1)"
+    },
+    {
+      "schema": "CRMDealInput",
+      "field": "probability",
+      "test_type": "BVA_MIN_EXACT",
+      "value": 0.0,
+      "expected_valid": true,
+      "description": "probability exact minimum boundary (0.0)"
+    },
+    {
+      "schema": "CRMDealInput",
+      "field": "probability",
+      "test_type": "BVA_MIN_ABOVE",
+      "value": 0.1,
+      "expected_valid": true,
+      "description": "probability just above minimum boundary (0.1)"
+    },
+    {
+      "schema": "CRMDealInput",
+      "field": "probability",
+      "test_type": "BVA_MAX_BELOW",
+      "value": 99.9,
+      "expected_valid": true,
+      "description": "probability just below maximum boundary (99.9)"
+    },
+    {
+      "schema": "CRMDealInput",
+      "field": "probability",
+      "test_type": "BVA_MAX_EXACT",
+      "value": 100.0,
+      "expected_valid": true,
+      "description": "probability exact maximum boundary (100.0)"
+    },
+    {
+      "schema": "CRMDealInput",
+      "field": "probability",
+      "test_type": "BVA_MAX_ABOVE",
+      "value": 100.1,
+      "expected_valid": false,
+      "description": "probability just above maximum boundary (100.1)"
+    },
+    {
+      "schema": "CRMDealUpdateInput",
+      "field": "deal_value",
+      "test_type": "BVA_MIN_BELOW",
+      "value": -0.01,
+      "expected_valid": false,
+      "description": "deal_value just below minimum boundary (-0.01)"
+    },
+    {
+      "schema": "CRMDealUpdateInput",
+      "field": "deal_value",
+      "test_type": "BVA_MIN_EXACT",
+      "value": 0.0,
+      "expected_valid": true,
+      "description": "deal_value exact minimum boundary (0.0)"
+    },
+    {
+      "schema": "CRMDealUpdateInput",
+      "field": "deal_value",
+      "test_type": "BVA_MIN_ABOVE",
+      "value": 0.01,
+      "expected_valid": true,
+      "description": "deal_value just above minimum boundary (0.01)"
+    },
+    {
+      "schema": "CRMDealUpdateInput",
+      "field": "expected_deal_value",
+      "test_type": "BVA_MIN_BELOW",
+      "value": -0.01,
+      "expected_valid": false,
+      "description": "expected_deal_value just below minimum boundary (-0.01)"
+    },
+    {
+      "schema": "CRMDealUpdateInput",
+      "field": "expected_deal_value",
+      "test_type": "BVA_MIN_EXACT",
+      "value": 0.0,
+      "expected_valid": true,
+      "description": "expected_deal_value exact minimum boundary (0.0)"
+    },
+    {
+      "schema": "CRMDealUpdateInput",
+      "field": "expected_deal_value",
+      "test_type": "BVA_MIN_ABOVE",
+      "value": 0.01,
+      "expected_valid": true,
+      "description": "expected_deal_value just above minimum boundary (0.01)"
+    },
+    {
+      "schema": "CRMDealUpdateInput",
+      "field": "probability",
+      "test_type": "BVA_MIN_BELOW",
+      "value": -0.1,
+      "expected_valid": false,
+      "description": "probability just below minimum boundary (-0.1)"
+    },
+    {
+      "schema": "CRMDealUpdateInput",
+      "field": "probability",
+      "test_type": "BVA_MIN_EXACT",
+      "value": 0.0,
+      "expected_valid": true,
+      "description": "probability exact minimum boundary (0.0)"
+    },
+    {
+      "schema": "CRMDealUpdateInput",
+      "field": "probability",
+      "test_type": "BVA_MIN_ABOVE",
+      "value": 0.1,
+      "expected_valid": true,
+      "description": "probability just above minimum boundary (0.1)"
+    },
+    {
+      "schema": "CRMDealUpdateInput",
+      "field": "probability",
+      "test_type": "BVA_MAX_BELOW",
+      "value": 99.9,
+      "expected_valid": true,
+      "description": "probability just below maximum boundary (99.9)"
+    },
+    {
+      "schema": "CRMDealUpdateInput",
+      "field": "probability",
+      "test_type": "BVA_MAX_EXACT",
+      "value": 100.0,
+      "expected_valid": true,
+      "description": "probability exact maximum boundary (100.0)"
+    },
+    {
+      "schema": "CRMDealUpdateInput",
       "field": "probability",
       "test_type": "BVA_MAX_ABOVE",
       "value": 100.1,
@@ -79,91 +331,409 @@
   ],
   "ep_currency": [
     {
-      "partition": "LARGE_NEGATIVE",
+      "partition": "LARGE_BELOW_MIN",
       "field": "deal_value",
       "value": -100000.0,
       "expected_valid": false,
-      "description": "Large negative currency amount"
+      "description": "Large value below minimum 0.0"
     },
     {
-      "partition": "SMALL_NEGATIVE",
+      "partition": "SMALL_BELOW_MIN",
       "field": "deal_value",
       "value": -0.01,
       "expected_valid": false,
-      "description": "Smallest negative fractional currency"
+      "description": "Smallest fractional value below minimum 0.0"
     },
     {
-      "partition": "ZERO_BOUNDARY",
+      "partition": "EXACT_MIN_BOUNDARY",
       "field": "deal_value",
       "value": 0.0,
       "expected_valid": true,
-      "description": "Zero nominal currency amount"
+      "description": "Exact minimum boundary (0.0)"
     },
     {
-      "partition": "TYPICAL_POSITIVE",
+      "partition": "TYPICAL_VALID",
       "field": "deal_value",
       "value": 25000.0,
       "expected_valid": true,
-      "description": "Standard business positive currency value"
+      "description": "Typical valid in-range value"
     },
     {
-      "partition": "LARGE_ENTERPRISE_POSITIVE",
+      "partition": "LARGE_POSITIVE",
       "field": "deal_value",
       "value": 5000000.0,
       "expected_valid": true,
-      "description": "High-value enterprise currency value"
+      "description": "High-value enterprise positive amount"
+    }
+  ],
+  "enum_cases": [
+    {
+      "case_id": "ENUM-ConvertLeadRequest-if_converted-Create",
+      "schema": "ConvertLeadRequest",
+      "field": "if_converted",
+      "value": "Create",
+      "expected_valid": true,
+      "description": "Valid enum value 'Create' for ConvertLeadRequest.if_converted"
+    },
+    {
+      "case_id": "ENUM-ConvertLeadRequest-if_converted-Return_Existing",
+      "schema": "ConvertLeadRequest",
+      "field": "if_converted",
+      "value": "Return Existing",
+      "expected_valid": true,
+      "description": "Valid enum value 'Return Existing' for ConvertLeadRequest.if_converted"
+    },
+    {
+      "case_id": "ENUM-ConvertLeadRequest-if_converted-Fail",
+      "schema": "ConvertLeadRequest",
+      "field": "if_converted",
+      "value": "Fail",
+      "expected_valid": true,
+      "description": "Valid enum value 'Fail' for ConvertLeadRequest.if_converted"
+    },
+    {
+      "case_id": "ENUM-ConvertLeadRequest-if_converted-INVALID",
+      "schema": "ConvertLeadRequest",
+      "field": "if_converted",
+      "value": "__INVALID_ENUM_VALUE__",
+      "expected_valid": false,
+      "description": "Out-of-enum invalid value for ConvertLeadRequest.if_converted"
+    },
+    {
+      "case_id": "ENUM-CRMDealInput-status-Qualification",
+      "schema": "CRMDealInput",
+      "field": "status",
+      "value": "Qualification",
+      "expected_valid": true,
+      "description": "Valid enum value 'Qualification' for CRMDealInput.status"
+    },
+    {
+      "case_id": "ENUM-CRMDealInput-status-Demo",
+      "schema": "CRMDealInput",
+      "field": "status",
+      "value": "Demo",
+      "expected_valid": true,
+      "description": "Valid enum value 'Demo' for CRMDealInput.status"
+    },
+    {
+      "case_id": "ENUM-CRMDealInput-status-Proposal",
+      "schema": "CRMDealInput",
+      "field": "status",
+      "value": "Proposal",
+      "expected_valid": true,
+      "description": "Valid enum value 'Proposal' for CRMDealInput.status"
+    },
+    {
+      "case_id": "ENUM-CRMDealInput-status-Negotiation",
+      "schema": "CRMDealInput",
+      "field": "status",
+      "value": "Negotiation",
+      "expected_valid": true,
+      "description": "Valid enum value 'Negotiation' for CRMDealInput.status"
+    },
+    {
+      "case_id": "ENUM-CRMDealInput-status-Won",
+      "schema": "CRMDealInput",
+      "field": "status",
+      "value": "Won",
+      "expected_valid": true,
+      "description": "Valid enum value 'Won' for CRMDealInput.status"
+    },
+    {
+      "case_id": "ENUM-CRMDealInput-status-Lost",
+      "schema": "CRMDealInput",
+      "field": "status",
+      "value": "Lost",
+      "expected_valid": true,
+      "description": "Valid enum value 'Lost' for CRMDealInput.status"
+    },
+    {
+      "case_id": "ENUM-CRMDealInput-status-INVALID",
+      "schema": "CRMDealInput",
+      "field": "status",
+      "value": "__INVALID_ENUM_VALUE__",
+      "expected_valid": false,
+      "description": "Out-of-enum invalid value for CRMDealInput.status"
+    },
+    {
+      "case_id": "ENUM-CRMDealInput-lost_reason-Price_too_high",
+      "schema": "CRMDealInput",
+      "field": "lost_reason",
+      "value": "Price too high",
+      "expected_valid": true,
+      "description": "Valid enum value 'Price too high' for CRMDealInput.lost_reason"
+    },
+    {
+      "case_id": "ENUM-CRMDealInput-lost_reason-Competitor",
+      "schema": "CRMDealInput",
+      "field": "lost_reason",
+      "value": "Competitor",
+      "expected_valid": true,
+      "description": "Valid enum value 'Competitor' for CRMDealInput.lost_reason"
+    },
+    {
+      "case_id": "ENUM-CRMDealInput-lost_reason-Missing_features",
+      "schema": "CRMDealInput",
+      "field": "lost_reason",
+      "value": "Missing features",
+      "expected_valid": true,
+      "description": "Valid enum value 'Missing features' for CRMDealInput.lost_reason"
+    },
+    {
+      "case_id": "ENUM-CRMDealInput-lost_reason-Bad_timing",
+      "schema": "CRMDealInput",
+      "field": "lost_reason",
+      "value": "Bad timing",
+      "expected_valid": true,
+      "description": "Valid enum value 'Bad timing' for CRMDealInput.lost_reason"
+    },
+    {
+      "case_id": "ENUM-CRMDealInput-lost_reason-Other",
+      "schema": "CRMDealInput",
+      "field": "lost_reason",
+      "value": "Other",
+      "expected_valid": true,
+      "description": "Valid enum value 'Other' for CRMDealInput.lost_reason"
+    },
+    {
+      "case_id": "ENUM-CRMDealInput-lost_reason-INVALID",
+      "schema": "CRMDealInput",
+      "field": "lost_reason",
+      "value": "__INVALID_ENUM_VALUE__",
+      "expected_valid": false,
+      "description": "Out-of-enum invalid value for CRMDealInput.lost_reason"
+    },
+    {
+      "case_id": "ENUM-CRMDealUpdateInput-status-Qualification",
+      "schema": "CRMDealUpdateInput",
+      "field": "status",
+      "value": "Qualification",
+      "expected_valid": true,
+      "description": "Valid enum value 'Qualification' for CRMDealUpdateInput.status"
+    },
+    {
+      "case_id": "ENUM-CRMDealUpdateInput-status-Demo",
+      "schema": "CRMDealUpdateInput",
+      "field": "status",
+      "value": "Demo",
+      "expected_valid": true,
+      "description": "Valid enum value 'Demo' for CRMDealUpdateInput.status"
+    },
+    {
+      "case_id": "ENUM-CRMDealUpdateInput-status-Proposal",
+      "schema": "CRMDealUpdateInput",
+      "field": "status",
+      "value": "Proposal",
+      "expected_valid": true,
+      "description": "Valid enum value 'Proposal' for CRMDealUpdateInput.status"
+    },
+    {
+      "case_id": "ENUM-CRMDealUpdateInput-status-Negotiation",
+      "schema": "CRMDealUpdateInput",
+      "field": "status",
+      "value": "Negotiation",
+      "expected_valid": true,
+      "description": "Valid enum value 'Negotiation' for CRMDealUpdateInput.status"
+    },
+    {
+      "case_id": "ENUM-CRMDealUpdateInput-status-Won",
+      "schema": "CRMDealUpdateInput",
+      "field": "status",
+      "value": "Won",
+      "expected_valid": true,
+      "description": "Valid enum value 'Won' for CRMDealUpdateInput.status"
+    },
+    {
+      "case_id": "ENUM-CRMDealUpdateInput-status-Lost",
+      "schema": "CRMDealUpdateInput",
+      "field": "status",
+      "value": "Lost",
+      "expected_valid": true,
+      "description": "Valid enum value 'Lost' for CRMDealUpdateInput.status"
+    },
+    {
+      "case_id": "ENUM-CRMDealUpdateInput-status-INVALID",
+      "schema": "CRMDealUpdateInput",
+      "field": "status",
+      "value": "__INVALID_ENUM_VALUE__",
+      "expected_valid": false,
+      "description": "Out-of-enum invalid value for CRMDealUpdateInput.status"
+    },
+    {
+      "case_id": "ENUM-CRMDealUpdateInput-lost_reason-Price_too_high",
+      "schema": "CRMDealUpdateInput",
+      "field": "lost_reason",
+      "value": "Price too high",
+      "expected_valid": true,
+      "description": "Valid enum value 'Price too high' for CRMDealUpdateInput.lost_reason"
+    },
+    {
+      "case_id": "ENUM-CRMDealUpdateInput-lost_reason-Competitor",
+      "schema": "CRMDealUpdateInput",
+      "field": "lost_reason",
+      "value": "Competitor",
+      "expected_valid": true,
+      "description": "Valid enum value 'Competitor' for CRMDealUpdateInput.lost_reason"
+    },
+    {
+      "case_id": "ENUM-CRMDealUpdateInput-lost_reason-Missing_features",
+      "schema": "CRMDealUpdateInput",
+      "field": "lost_reason",
+      "value": "Missing features",
+      "expected_valid": true,
+      "description": "Valid enum value 'Missing features' for CRMDealUpdateInput.lost_reason"
+    },
+    {
+      "case_id": "ENUM-CRMDealUpdateInput-lost_reason-Bad_timing",
+      "schema": "CRMDealUpdateInput",
+      "field": "lost_reason",
+      "value": "Bad timing",
+      "expected_valid": true,
+      "description": "Valid enum value 'Bad timing' for CRMDealUpdateInput.lost_reason"
+    },
+    {
+      "case_id": "ENUM-CRMDealUpdateInput-lost_reason-Other",
+      "schema": "CRMDealUpdateInput",
+      "field": "lost_reason",
+      "value": "Other",
+      "expected_valid": true,
+      "description": "Valid enum value 'Other' for CRMDealUpdateInput.lost_reason"
+    },
+    {
+      "case_id": "ENUM-CRMDealUpdateInput-lost_reason-INVALID",
+      "schema": "CRMDealUpdateInput",
+      "field": "lost_reason",
+      "value": "__INVALID_ENUM_VALUE__",
+      "expected_valid": false,
+      "description": "Out-of-enum invalid value for CRMDealUpdateInput.lost_reason"
+    }
+  ],
+  "required_field_cases": [
+    {
+      "case_id": "REQ-ConvertLeadRequest-MISSING-lead",
+      "schema": "ConvertLeadRequest",
+      "missing_field": "lead",
+      "payload": {
+        "deal_name": "Enterprise Software License - Acme Corp",
+        "organization": "synthetic_organization",
+        "deal_value": 50000.0,
+        "if_converted": "Return Existing",
+        "currency": "USD"
+      },
+      "expected_valid": false,
+      "description": "Missing required field 'lead' in ConvertLeadRequest"
+    },
+    {
+      "case_id": "REQ-CRMDealInput-MISSING-status",
+      "schema": "CRMDealInput",
+      "missing_field": "status",
+      "payload": {
+        "deal_name": "Big Deal Q4",
+        "lead": "CRM-LEAD-2026-00001",
+        "deal_value": 25000.0,
+        "expected_deal_value": 20000.0,
+        "probability": 80.0,
+        "currency": "USD",
+        "lost_reason": "Price too high",
+        "lost_notes": "synthetic_lost_notes"
+      },
+      "expected_valid": false,
+      "description": "Missing required field 'status' in CRMDealInput"
     }
   ],
   "lead_conversion_cases": [
     {
-      "case_id": "GEN-LC-01",
-      "category": "Happy Path",
+      "case_id": "GEN-LC-VALID-BASE",
+      "category": "Schema Baseline",
       "payload": {
         "lead": "CRM-LEAD-2026-00001",
-        "deal_value": 45000.0,
+        "deal_name": "Enterprise Software License - Acme Corp",
+        "organization": "synthetic_organization",
+        "deal_value": 50000.0,
+        "if_converted": "Return Existing",
         "currency": "USD"
       },
       "expected_status": 200,
       "expected_error": null
     },
     {
-      "case_id": "GEN-LC-02",
-      "category": "Schema Violation",
+      "case_id": "GEN-LC-MISSING-lead",
+      "category": "Required Field Violation",
       "payload": {
-        "deal_value": 45000.0,
+        "deal_name": "Enterprise Software License - Acme Corp",
+        "organization": "synthetic_organization",
+        "deal_value": 50000.0,
+        "if_converted": "Return Existing",
         "currency": "USD"
       },
       "expected_status": 404,
-      "expected_error": "Lead None not found"
+      "expected_error": "Missing required field: lead"
     },
     {
-      "case_id": "GEN-LC-03",
-      "category": "BVA Violation",
+      "case_id": "GEN-LC-deal_value-BELOW_MIN",
+      "category": "Spec Numeric Boundary",
       "payload": {
         "lead": "CRM-LEAD-2026-00001",
+        "deal_name": "Enterprise Software License - Acme Corp",
+        "organization": "synthetic_organization",
         "deal_value": -0.01,
+        "if_converted": "Return Existing",
         "currency": "USD"
       },
       "expected_status": 400,
-      "expected_error": "Deal value cannot be negative"
+      "expected_error": "deal_value below minimum"
     },
     {
-      "case_id": "GEN-LC-04",
-      "category": "BVA Valid Boundary",
+      "case_id": "GEN-LC-deal_value-AT_MIN",
+      "category": "Spec Numeric Boundary",
       "payload": {
         "lead": "CRM-LEAD-2026-00001",
+        "deal_name": "Enterprise Software License - Acme Corp",
+        "organization": "synthetic_organization",
         "deal_value": 0.0,
+        "if_converted": "Return Existing",
         "currency": "USD"
       },
       "expected_status": 200,
       "expected_error": null
     },
     {
-      "case_id": "GEN-LC-05",
-      "category": "EP High Positive",
+      "case_id": "GEN-LC-if_converted-ENUM-Create",
+      "category": "Spec Enum",
       "payload": {
         "lead": "CRM-LEAD-2026-00001",
-        "deal_value": 15000000.0,
+        "deal_name": "Enterprise Software License - Acme Corp",
+        "organization": "synthetic_organization",
+        "deal_value": 50000.0,
+        "if_converted": "Create",
+        "currency": "USD"
+      },
+      "expected_status": 200,
+      "expected_error": null
+    },
+    {
+      "case_id": "GEN-LC-if_converted-ENUM-Return_Existing",
+      "category": "Spec Enum",
+      "payload": {
+        "lead": "CRM-LEAD-2026-00001",
+        "deal_name": "Enterprise Software License - Acme Corp",
+        "organization": "synthetic_organization",
+        "deal_value": 50000.0,
+        "if_converted": "Return Existing",
+        "currency": "USD"
+      },
+      "expected_status": 200,
+      "expected_error": null
+    },
+    {
+      "case_id": "GEN-LC-if_converted-ENUM-Fail",
+      "category": "Spec Enum",
+      "payload": {
+        "lead": "CRM-LEAD-2026-00001",
+        "deal_name": "Enterprise Software License - Acme Corp",
+        "organization": "synthetic_organization",
+        "deal_value": 50000.0,
+        "if_converted": "Fail",
         "currency": "USD"
       },
       "expected_status": 200,
@@ -172,63 +742,124 @@
   ],
   "deal_status_cases": [
     {
-      "case_id": "GEN-DS-01",
-      "category": "Lifecycle Valid",
+      "case_id": "GEN-DS-STATUS-Qualification",
+      "category": "Spec Status Enum",
       "payload": {
-        "status": "Won",
-        "deal_value": 30000.0
+        "status": "Qualification"
       },
       "expected_status": 200,
       "expected_error": null
     },
     {
-      "case_id": "GEN-DS-02",
-      "category": "BR-02 Valid Lost Reason",
+      "case_id": "GEN-DS-STATUS-Demo",
+      "category": "Spec Status Enum",
       "payload": {
-        "status": "Lost",
-        "lost_reason": "Price",
-        "deal_value": 30000.0
+        "status": "Demo"
       },
       "expected_status": 200,
       "expected_error": null
     },
     {
-      "case_id": "GEN-DS-03",
-      "category": "BR-02 Violation Missing Reason",
+      "case_id": "GEN-DS-STATUS-Proposal",
+      "category": "Spec Status Enum",
       "payload": {
-        "status": "Lost",
-        "deal_value": 30000.0
+        "status": "Proposal"
       },
-      "expected_status": 400,
-      "expected_error": "Lost reason is mandatory when status is Lost"
+      "expected_status": 200,
+      "expected_error": null
     },
     {
-      "case_id": "GEN-DS-04",
+      "case_id": "GEN-DS-STATUS-Negotiation",
+      "category": "Spec Status Enum",
+      "payload": {
+        "status": "Negotiation"
+      },
+      "expected_status": 200,
+      "expected_error": null
+    },
+    {
+      "case_id": "GEN-DS-STATUS-Won",
+      "category": "Spec Status Enum",
+      "payload": {
+        "status": "Won"
+      },
+      "expected_status": 200,
+      "expected_error": null
+    },
+    {
+      "case_id": "GEN-DS-LOST-Price_too_high",
+      "category": "Spec Enum Lost Reason",
+      "payload": {
+        "status": "Lost",
+        "lost_reason": "Price too high"
+      },
+      "expected_status": 200,
+      "expected_error": null
+    },
+    {
+      "case_id": "GEN-DS-LOST-Competitor",
+      "category": "Spec Enum Lost Reason",
+      "payload": {
+        "status": "Lost",
+        "lost_reason": "Competitor"
+      },
+      "expected_status": 200,
+      "expected_error": null
+    },
+    {
+      "case_id": "GEN-DS-LOST-Missing_features",
+      "category": "Spec Enum Lost Reason",
+      "payload": {
+        "status": "Lost",
+        "lost_reason": "Missing features"
+      },
+      "expected_status": 200,
+      "expected_error": null
+    },
+    {
+      "case_id": "GEN-DS-LOST-Bad_timing",
+      "category": "Spec Enum Lost Reason",
+      "payload": {
+        "status": "Lost",
+        "lost_reason": "Bad timing"
+      },
+      "expected_status": 200,
+      "expected_error": null
+    },
+    {
+      "case_id": "GEN-DS-LOST-OTHER-NO-NOTES",
       "category": "BR-02 Violation Missing Other Notes",
       "payload": {
         "status": "Lost",
         "lost_reason": "Other",
-        "lost_notes": "",
-        "deal_value": 30000.0
+        "lost_notes": ""
       },
       "expected_status": 400,
-      "expected_error": "Lost notes are mandatory when lost reason is Other"
+      "expected_error": "specify the reason for losing the deal"
     },
     {
-      "case_id": "GEN-DS-05",
+      "case_id": "GEN-DS-LOST-OTHER-VALID",
       "category": "BR-02 Valid Other With Notes",
       "payload": {
         "status": "Lost",
         "lost_reason": "Other",
-        "lost_notes": "Project delayed due to internal restructuring",
-        "deal_value": 30000.0
+        "lost_notes": "Spec-generated justification"
       },
       "expected_status": 200,
       "expected_error": null
     },
     {
-      "case_id": "GEN-DS-06",
-      "category": "BR-01 Boundary Negative Rejection",
+      "case_id": "GEN-DS-LOST-MISSING-REASON",
+      "category": "BR-02 Violation Missing Reason",
+      "payload": {
+        "status": "Lost"
+      },
+      "expected_status": 400,
+      "expected_error": "Please specify a reason"
+    },
+    {
+      "case_id": "GEN-DS-DEAL-VALUE-BELOW-MIN",
+      "category": "Spec Numeric Boundary",
       "payload": {
         "deal_value": -0.01
       },
