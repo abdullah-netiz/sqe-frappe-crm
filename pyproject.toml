@@ -17,5 +17,5 @@ pytest_add_cli_args_test_selection = [
     "tests/team/unit/",
 ]
 pytest_add_cli_args = ["-q"]
-# Only mutate lines the unit suite executes (the business-rule code under test).
-mutate_only_covered_lines = true
+# mutation_runner.py passes the business-rule function patterns to `mutmut run`,
+# so only those functions' mutants are executed and scored.

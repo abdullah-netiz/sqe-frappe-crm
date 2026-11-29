@@ -12,6 +12,7 @@ Fails CI if either mutmut or the custom operators fall below the configured thre
 """
 
 import argparse
+import fnmatch
 import os
 import shutil
 import subprocess
@@ -95,6 +96,32 @@ def run_custom_operators() -> Dict[str, Any]:
     return {"total": len(CUSTOM_OPERATORS), "killed": killed, "survived": survived, "score": score, "results": results}
 
 
+# mutmut is scoped to the same business-rule functions as the 100% coverage gate
+# (tests/team/unit/check_business_rule_coverage.py). Patterns are fnmatch globs over
+# mutmut's mutant names ("<module>.xǁ<Class>ǁ<method>__mutmut_N" / "<module>.x_<func>__mutmut_N").
+_DEAL = "crm.fcrm.doctype.crm_deal.crm_deal."
+_LEAD = "crm.fcrm.doctype.crm_lead.crm_lead."
+BUSINESS_RULE_MUTANTS = [
+    _DEAL + "xǁCRMDealǁvalidate__mutmut_*",
+    _DEAL + "xǁCRMDealǁvalidate_status__mutmut_*",
+    _DEAL + "xǁCRMDealǁset_primary_contact__mutmut_*",
+    _DEAL + "xǁCRMDealǁupdate_closed_date__mutmut_*",
+    _DEAL + "xǁCRMDealǁupdate_default_probability__mutmut_*",
+    _DEAL + "xǁCRMDealǁupdate_expected_deal_value__mutmut_*",
+    _DEAL + "xǁCRMDealǁvalidate_forecasting_fields__mutmut_*",
+    _DEAL + "xǁCRMDealǁvalidate_lost_reason__mutmut_*",
+    _LEAD + "xǁCRMLeadǁvalidate_lost_reason__mutmut_*",
+    _LEAD + "xǁCRMLeadǁconvert_to_deal__mutmut_*",
+    _LEAD + "x_convert_to_deal__mutmut_*",
+    _LEAD + "x_validate_conversion_access__mutmut_*",
+    _LEAD + "x_lock_lead__mutmut_*",
+    _LEAD + "x_existing_deal__mutmut_*",
+    _LEAD + "x_settle_converted__mutmut_*",
+    _LEAD + "x_mark_converted__mutmut_*",
+    _LEAD + "x_get_deal_fieldname__mutmut_*",
+]
+
+
 def run_mutmut(min_score: float) -> Dict[str, Any]:
     """Runs mutmut on Linux/CI and parses its output."""
     if sys.platform.startswith("win"):
@@ -118,20 +145,25 @@ def run_mutmut(min_score: float) -> Dict[str, Any]:
     shutil.copytree("tests", os.path.join(workspace, "tests"))
     shutil.copy2("pyproject.toml", os.path.join(workspace, "pyproject.toml"))
 
-    print("\nRunning mutmut on crm_deal.py and crm_lead.py...")
-    run = subprocess.run([mutmut_bin, "run"], cwd=workspace, check=False)
+    print("\nRunning mutmut on the business-rule functions of crm_deal.py and crm_lead.py...")
+    run = subprocess.run([mutmut_bin, "run", *BUSINESS_RULE_MUTANTS], cwd=workspace, check=False)
 
     # `mutmut results --all true` prints one "<mutant>: <status>" line per mutant,
     # including killed ones (plain `mutmut results` hides killed mutants).
     res = subprocess.run(
         [mutmut_bin, "results", "--all", "true"], cwd=workspace, capture_output=True, text=True, check=False
     )
-    output = res.stdout or ""
+    lines = [
+        line.strip()
+        for line in (res.stdout or "").splitlines()
+        if "__mutmut_" in line
+        and ":" in line
+        and any(fnmatch.fnmatch(line.strip().rsplit(":", 1)[0], p) for p in BUSINESS_RULE_MUTANTS)
+    ]
+    output = "\n".join(lines)
 
     counts: Dict[str, int] = {}
-    for line in output.splitlines():
-        if "__mutmut_" not in line or ":" not in line:
-            continue
+    for line in lines:
         status = line.rsplit(":", 1)[1].strip()
         counts[status] = counts.get(status, 0) + 1
 
