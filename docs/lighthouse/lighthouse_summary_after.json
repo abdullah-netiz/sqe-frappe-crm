@@ -1,0 +1,13 @@
+{
+  "phase": "after",
+  "Lead Screen": {
+    "accessibility": 67,
+    "best-practices": 96,
+    "seo": 90
+  },
+  "Deal Screen": {
+    "accessibility": 67,
+    "best-practices": 96,
+    "seo": 90
+  }
+}
