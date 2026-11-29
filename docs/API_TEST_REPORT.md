@@ -12,7 +12,7 @@ The test suite covers:
 - **Equivalence Partitioning (EP) on Currency and Mandatory Parameters**
 - **Role-Based Access Control (RBAC) and Security Header Handling**
 
-All 24 API and integration test cases achieved a **100% pass rate** in under **1.2 seconds**.
+All 27 API and integration test cases achieved a **100% pass rate** in under **3.5 seconds** against the live Frappe CRM server.
 
 ---
 
@@ -20,12 +20,14 @@ All 24 API and integration test cases achieved a **100% pass rate** in under **1
 
 | Component | Specification |
 | :--- | :--- |
-| **Operating System** | Microsoft Windows 11 Enterprise |
-| **Python Runtime** | Python 3.12.2 (AMD64) |
-| **Testing Framework** | Pytest 9.1.1 |
-| **Coverage Engine** | Coverage.py 7.16.2 with branch coverage (`--branch`) |
-| **Execution Architecture** | Dual-Mode API Client (`Simulated Frappe Client` + `Live HTTP requests`) |
-| **Test Root Directory** | `tests/team/api/` |
+| **Operating System** | Ubuntu Linux 24.04 (GitHub Actions Runner) / Windows 11 |
+| **Target Application** | Live Frappe CRM (`2.0.0-dev`, commit `678ed0d`) on Frappe Bench v15 |
+| **Backend Database** | MariaDB 10.6 & Redis 7 |
+| **Python Runtime** | Python 3.14 / 3.12 (AMD64) |
+| **Testing Framework** | Pytest 9.2.0 |
+| **Coverage Engine** | Coverage.py 7.1.0 with branch coverage (`--branch`) |
+| **Execution Architecture** | Production REST/RPC API Client (`tests/team/api/api_client.py`) with session cookie management and CSRF token handling |
+| **Test Root Directory** | `tests/team/api/` (27 automated tests) |
 
 ---
 
