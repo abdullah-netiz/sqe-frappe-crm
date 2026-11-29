@@ -1,9 +1,21 @@
 [tool.mutmut]
-paths_to_mutate = [
-    "crm/crm/fcrm/doctype/crm_deal/crm_deal.py",
-    "crm/crm/fcrm/doctype/crm_lead/crm_lead.py",
+# mutation_runner.py runs mutmut inside .mutmut_workspace/, where the upstream
+# package crm/crm/ is copied to src/crm/. mutmut strips the "src." prefix, so it
+# names modules "crm.fcrm.doctype..." exactly as the tests import them. (Keeping
+# the package under src/ also stops its own crm/tests/ folder from shadowing
+# the team's tests/ package.)
+source_paths = [
+    "src/crm/fcrm/doctype/crm_deal/crm_deal.py",
+    "src/crm/fcrm/doctype/crm_lead/crm_lead.py",
 ]
-tests_dir = [
+# mutmut only copies source_paths into mutants/; the tests also import the rest
+# of the crm package (e.g. crm_status_change_log), so copy it alongside.
+also_copy = [
+    "src/",
+]
+pytest_add_cli_args_test_selection = [
     "tests/team/unit/",
 ]
 pytest_add_cli_args = ["-q"]
+# Only mutate lines the unit suite executes (the business-rule code under test).
+mutate_only_covered_lines = true

@@ -105,31 +105,71 @@ def run_mutmut(min_score: float) -> Dict[str, Any]:
     if not mutmut_bin:
         raise RuntimeError("mutmut is not installed in CI environment")
 
-    print("\nRunning mutmut on crm_deal.py and crm_lead.py...")
-    subprocess.run([mutmut_bin, "run"], check=False)
-    res = subprocess.run([mutmut_bin, "results"], capture_output=True, text=True, check=False)
-    output = res.stdout or ""
-    print(output)
+    # mutmut derives module names from file paths ("crm/crm/fcrm/..." -> "crm.crm.fcrm..."),
+    # but the tests import "crm.fcrm...". Run mutmut in a workspace where the upstream
+    # package crm/crm/ sits at src/crm/ (mutmut strips "src."), so both sides use the same
+    # module names, and the package's own crm/tests/ folder cannot shadow tests/.
+    if not os.path.isdir(os.path.join("crm", "crm")):
+        raise RuntimeError("Upstream CRM checkout not found at crm/crm (clone frappe/crm into ./crm first)")
+    workspace = ".mutmut_workspace"
+    shutil.rmtree(workspace, ignore_errors=True)
+    os.makedirs(workspace)
+    shutil.copytree(os.path.join("crm", "crm"), os.path.join(workspace, "src", "crm"))
+    shutil.copytree("tests", os.path.join(workspace, "tests"))
+    shutil.copy2("pyproject.toml", os.path.join(workspace, "pyproject.toml"))
 
+    print("\nRunning mutmut on crm_deal.py and crm_lead.py...")
+    run = subprocess.run([mutmut_bin, "run"], cwd=workspace, check=False)
+
+    # `mutmut results --all true` prints one "<mutant>: <status>" line per mutant,
+    # including killed ones (plain `mutmut results` hides killed mutants).
+    res = subprocess.run(
+        [mutmut_bin, "results", "--all", "true"], cwd=workspace, capture_output=True, text=True, check=False
+    )
+    output = res.stdout or ""
+
+    counts: Dict[str, int] = {}
+    for line in output.splitlines():
+        if "__mutmut_" not in line or ":" not in line:
+            continue
+        status = line.rsplit(":", 1)[1].strip()
+        counts[status] = counts.get(status, 0) + 1
+
+    killed = counts.get("killed", 0) + counts.get("timeout", 0) + counts.get("caught by type check", 0)
+    survived = counts.get("survived", 0)
+    no_tests = counts.get("no tests", 0)
+    suspicious = counts.get("suspicious", 0)
+    not_checked = counts.get("not checked", 0)
+    evaluated = killed + survived + no_tests + suspicious
+    score = round((killed / evaluated) * 100, 2) if evaluated > 0 else 0.0
+
+    summary = (
+        f"mutmut summary: killed={killed}, survived={survived}, no_tests={no_tests}, "
+        f"suspicious={suspicious}, not_checked={not_checked}, evaluated={evaluated}, score={score}%"
+    )
+    print(output)
+    print(summary)
     with open("mutmut_results.txt", "w", encoding="utf-8") as f:
         f.write(output)
+        f.write("\n" + summary + "\n")
 
-    # Parse mutmut 3.x summary lines (killed / survived)
-    killed = 0
-    survived = 0
-    for line in output.splitlines():
-        low = line.lower()
-        if "killed" in low:
-            killed += sum(1 for tok in line.split() if tok.isdigit()) or 0
-        if "survived" in low:
-            survived += sum(1 for tok in line.split() if tok.isdigit()) or 0
-
-    total = killed + survived
-    score = round((killed / total) * 100, 2) if total > 0 else 0.0
-    print(f"mutmut summary: killed={killed}, survived={survived}, total={total}, score={score}%")
-    if total > 0 and score < min_score:
+    if run.returncode != 0:
+        raise RuntimeError(f"mutmut run exited with code {run.returncode}; see the log above")
+    if evaluated == 0:
+        raise RuntimeError("mutmut evaluated 0 mutants; the run did not test anything")
+    if not_checked > 0:
+        raise RuntimeError(f"mutmut left {not_checked} mutants unchecked; the run did not complete")
+    if score < min_score:
         raise RuntimeError(f"mutmut score {score}% below threshold {min_score}%")
-    return {"skipped": False, "killed": killed, "survived": survived, "total": total, "score": score}
+    return {
+        "skipped": False,
+        "killed": killed,
+        "survived": survived,
+        "no_tests": no_tests,
+        "suspicious": suspicious,
+        "total": evaluated,
+        "score": score,
+    }
 
 
 def main() -> int:
@@ -146,7 +186,11 @@ def main() -> int:
         return 1
 
     if args.with_mutmut:
-        run_mutmut(args.min_mutmut_score)
+        try:
+            run_mutmut(args.min_mutmut_score)
+        except RuntimeError as exc:
+            print(f"[FAILED] {exc}")
+            return 1
 
     print("[PASSED] Mutation quality gate approved.")
     return 0
