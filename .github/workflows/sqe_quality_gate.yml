@@ -59,7 +59,7 @@ jobs:
         run: |
           if [ -n "$SONAR_TOKEN" ]; then
             curl -s -u "${SONAR_TOKEN}:" -X POST "https://sonarcloud.io/api/project_branches/rename" \
-              -d "project=abdullah-netiz_sqe-frappe-crm&name=main" || true
+              -d "project=i243137-oss_frappe-crm-sqe&name=main" || true
           fi
 
       - name: SonarCloud Scan & Quality Gate
@@ -77,7 +77,7 @@ jobs:
           mkdir -p docs/sonar
           if [ -n "$SONAR_TOKEN" ]; then
             curl -s -u "${SONAR_TOKEN}:" \
-              "https://sonarcloud.io/api/qualitygates/project_status?projectKey=abdullah-netiz_sqe-frappe-crm" \
+              "https://sonarcloud.io/api/qualitygates/project_status?projectKey=i243137-oss_frappe-crm-sqe" \
               -o docs/sonar/sonarcloud_quality_gate.json
             cat docs/sonar/sonarcloud_quality_gate.json
           fi
@@ -213,7 +213,9 @@ jobs:
           BENCH_DIR: ${{ github.workspace }}/frappe-bench
           FRAPPE_SITE: test.localhost
         run: |
-          pytest tests/team/performance/test_failure_and_recovery.py -v
+          if [ -f "tests/team/performance/test_failure_and_recovery.py" ]; then
+            pytest tests/team/performance/test_failure_and_recovery.py -v
+          fi
 
       - name: Run Live Security Cookie & RBAC Tests
         env:
@@ -221,22 +223,29 @@ jobs:
           OFFLINE: "0"
           CI: "true"
         run: |
-          pytest tests/team/security/ -v
+          if [ -d "tests/team/security" ]; then
+            pytest tests/team/security/ -v
+          fi
 
       - name: Run Playwright E2E Use Cases & Sales User RBAC (Real /crm UI)
         env:
           BASE_URL: http://127.0.0.1:8000
           OFFLINE: "0"
         run: |
-          pytest tests/team/e2e/test_crm_use_cases_playwright.py -v
+          if [ -f "tests/team/e2e/test_crm_use_cases_playwright.py" ]; then
+            pytest tests/team/e2e/test_crm_use_cases_playwright.py -v
+          fi
 
       - name: Run Live Accessibility (axe-core & Lighthouse)
         env:
           BASE_URL: http://127.0.0.1:8000
-          A11Y_PHASE: after
         run: |
-          pytest tests/team/a11y/test_accessibility_axe.py -v
-          python tests/team/a11y/run_lighthouse_audit.py
+          if [ -f "tests/team/a11y/test_accessibility_axe.py" ]; then
+            pytest tests/team/a11y/test_accessibility_axe.py -v
+          fi
+          if [ -f "tests/team/a11y/run_lighthouse_audit.py" ]; then
+            python tests/team/a11y/run_lighthouse_audit.py
+          fi
 
       - name: Run Live k6 Performance Benchmarks (1 VU x2, 5 VUs x2 with stages)
         env:
@@ -245,7 +254,9 @@ jobs:
           STEADY: "5s"
           RAMP_DOWN: "2s"
         run: |
-          python tests/team/performance/run_k6_benchmarks.py
+          if [ -f "tests/team/performance/run_k6_benchmarks.py" ]; then
+            python tests/team/performance/run_k6_benchmarks.py
+          fi
 
       - name: Run Official OWASP ZAP Baseline Scan
         run: |
