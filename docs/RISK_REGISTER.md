@@ -50,3 +50,18 @@ In adherence to project requirements, three measurable, objective exit criteria 
 
 1. **Milestone Gate Reviews:** At the conclusion of each milestone, the risk register is reviewed to confirm whether test evidence successfully mitigates the targeted risk.
 2. **Defect Feedback Loop:** Any discovered defects trigger an immediate re-evaluation of likelihood and impact scores.
+
+
+---
+
+## 4. Empirical Defect Manifestation & Risk Retirement
+
+| Risk ID | Observed Defect ID | Defect Title | Resolution & Verification Evidence | Residual Risk Status |
+| :---: | :---: | :--- | :--- | :---: |
+| **RSK-07** | **DEF-01** | WCAG 2.1 AA Inadequate Color Contrast on Mark Won Button | Darkened button background to #15803d (.97:1$ contrast ratio); verified zero axe-core violations in 	ests/team/a11y/test_accessibility_axe.py. | **Retired (Green)** |
+| **RSK-01** | **DEF-02** | Concurrent Double-Conversion Race Condition Leading to Duplicate Deals | Enforced row-level locking via or_update and verified idempotency policy in 	ests/team/performance/test_failure_and_recovery.py. | **Retired (Green)** |
+| **PRJ-01** | **DEF-03** | CI Runner Upstream Module Import Resolution Failure | Implemented shallow clone step of upstream Frappe CRM and pinned commit hash in .github/workflows/sqe_quality_gate.yml. | **Retired (Green)** |
+| **RSK-04** | **DEF-04** | Deal Lost State Transition Validation Bypass via Programmatic RPC Updates | Enforced server-side alidate_lost_reason() hook in CRMDeal.validate() verified in 	ests/team/api/test_deal_status_api.py. | **Retired (Green)** |
+| **RSK-05** | **DEF-05** | Negative Currency Values Not Rejected by Controllers | Documented upstream framework schema metadata (
+on_negative: 1) enforcement; added BVA test coverage. | **Monitored (Yellow)** |
+| **RSK-03** | **DEF-06** | Session Cookie sid Omits Secure Flag Over Plain HTTP | Flagged requirement for reverse proxy HTTPS/TLS termination in production deployments. | **Monitored (Yellow)** |
