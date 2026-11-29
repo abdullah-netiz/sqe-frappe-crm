@@ -1,0 +1,58 @@
+[
+  {
+    "id": "aria-allowed-attr",
+    "impact": "critical",
+    "description": "Ensure an element's role supports its ARIA attributes",
+    "nodes_count": 2,
+    "reason": "Upstream Frappe CRM Vue components include ARIA attributes on tags whose implicit role disallows them."
+  },
+  {
+    "id": "button-name",
+    "impact": "critical",
+    "description": "Ensure buttons have discernible text",
+    "nodes_count": 8,
+    "reason": "Upstream Frappe CRM navigation and action icon buttons lack explicit aria-label or inner text."
+  },
+  {
+    "id": "color-contrast",
+    "impact": "serious",
+    "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+    "nodes_count": 23,
+    "reason": "Upstream Frappe CRM default light/dark theme tokens do not meet WCAG 2 AA contrast ratio on certain secondary badges."
+  },
+  {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "description": "Ensure that elements labelled through their content must have their visible text as part of their accessible name",
+    "nodes_count": 3,
+    "reason": "Upstream Frappe CRM form input labels have visible text differing from their computed accessible name."
+  },
+  {
+    "id": "landmark-one-main",
+    "impact": "moderate",
+    "description": "Ensure the document has a main landmark",
+    "nodes_count": 1,
+    "reason": "Upstream Vue shell renders dynamic view container without explicit <main> role."
+  },
+  {
+    "id": "meta-viewport",
+    "impact": "moderate",
+    "description": "Ensure <meta name=\"viewport\"> does not disable text scaling and zooming",
+    "nodes_count": 1,
+    "reason": "Upstream Frappe base HTML template specifies maximum-scale=1.0 which restricts user zoom."
+  },
+  {
+    "id": "page-has-heading-one",
+    "impact": "moderate",
+    "description": "Ensure that the page, or at least one of its frames contains a level-one heading",
+    "nodes_count": 1,
+    "reason": "Upstream Frappe CRM SPA views utilize breadcrumb and top-bar headers without rendering an <h1> landmark."
+  },
+  {
+    "id": "region",
+    "impact": "moderate",
+    "description": "Ensure all page content is contained by landmarks",
+    "nodes_count": 28,
+    "reason": "Upstream Frappe UI layout places notification/toast portal outside <main> landmark."
+  }
+]
