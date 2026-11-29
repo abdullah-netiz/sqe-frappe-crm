@@ -23,6 +23,12 @@ REPORTS_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "..", "docs", 
 
 
 def resolve_chrome_executable():
+    """
+    Cross-platform Chromium browser binary resolver:
+    - Checks explicit CHROME_PATH environment variable override.
+    - Inspects system PATH for google-chrome, chromium, chromium-browser, and chrome.
+    - Searches standard Windows installation directories and Playwright cache paths.
+    """
     import glob
     candidates = [
         os.environ.get("CHROME_PATH"),
