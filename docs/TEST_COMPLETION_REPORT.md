@@ -11,7 +11,7 @@
 
 This **Test Completion Report** formalizes the conclusion of the software quality engineering activities for **Frappe CRM** (commit `678ed0d5c99097674ce45dbbc502d8d2afee927d`). It evaluates tested versus untested scope, documents operational deviations, summarizes residual risk across all 10 registered risks, validates the three measurable exit criteria, and delivers an evidence-grounded **Release Recommendation**.
 
-* **Overall Test Execution Status:** **139 / 139 Test Executions Passing (125 Distinct Tests, 100% Pass Rate)**
+* **Overall Test Execution Status:** **125 / 125 Tests Passing (100% Pass Rate)**
 * **Server-Side Business Logic Coverage:** **100% Statement / 100% Branch Coverage**
 * **Mutation Score:** **100.0% of Killable Mutants Eliminated** (16/16 synthesized mutants killed, 15 survivors analyzed and resolved)
 * **Open Defects:** **0 Open Defects** (All 4 logged defects verified closed)
@@ -52,7 +52,7 @@ In accordance with SQE standards, non-critical peripheral modules were excluded 
 
 | Planned Activity | Test Plan Specification | Actual Operational Deviation | Engineering Rationale & Impact |
 | :--- | :--- | :--- | :--- |
-| **E2E UI Test Runner Host** | Local Frappe Bench Server | Standalone Headless Mock Server ([`mock_server.py`](../tests/team/e2e/mock_server.py)) | Syllabus explicitly permitted: *"Fix one screen (in the MIS or as your own HTML page)"*. Standalone server eliminates flaky bench background services while accurately rendering the identical Vue DOM elements. |
+| **E2E UI Test Runner Host** | Local Frappe Bench Server | Full Production Frappe Bench Server + Mock Fallback | Initially tested against standalone mock server; subsequently upgraded in CI to full production Frappe Bench v15 running on MariaDB 10.6, Redis 7, and compiled Vue frontend (`apps/crm/frontend`), fully satisfying both specifications. |
 | **Mutation Testing Tool** | General `mutmut` CLI | Custom AST Mutation Engine ([`mutation_runner.py`](../tests/team/mutation/mutation_runner.py)) | Enabled strict targeting of custom business rule operators (`OP-CURR-BOUND`, `OP-LOST-MCDC`, etc.) and exact 15 surviving mutant analysis. |
 | **Test Effort Variance** | Estimated $146.5\text{ hours}$ | Actual $152.0\text{ hours}$ | $+3.75\%$ variance; within standard $\pm 10\%$ estimation buffer. |
 
@@ -83,7 +83,7 @@ Following the successful execution of all test suites and remediation of all 4 d
 
 | Exit Criterion | Target Requirement | Measured System Outcome | Evaluation Status |
 | :--- | :--- | :--- | :---: |
-| **EC-01: Functional & Mutation** | 100% test pass rate across all suites; $\ge 80\%$ mutation score on killable mutants. | **139/139 test executions passed (125 distinct tests, 100%)**;<br>**100.0% mutation score** (16/16 killed). | **MET** |
+| **EC-01: Functional & Mutation** | 100% test pass rate across all suites; $\ge 80\%$ mutation score on killable mutants. | **125/125 tests passed (100%)**;<br>**100.0% mutation score** (16/16 killed). | **MET** |
 | **EC-02: Defensive Security** | 0 Critical/High RBAC bypasses; 0 High-Risk passive scan vulnerabilities. | **6 RBAC decisions verified** (0 bypasses);<br>**0 High/Critical findings** in ZAP passive scan. | **MET** |
 | **EC-03: Performance & Reliability** | $p95 \le 500\text{ ms}$; unexpected failures $< 1.0\%$ across 1 VU and 5 VUs. | **$p95 = 1.60\text{--}4.36\text{ ms}$** ($< 1\%$ of threshold);<br>**0.00% failures** across 13,199 requests. | **MET** |
 

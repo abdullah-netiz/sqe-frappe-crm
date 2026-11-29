@@ -11,6 +11,7 @@
 | Property | Value |
 | :--- | :--- |
 | **Repository URL** | [https://github.com/frappe/crm](https://github.com/frappe/crm) |
+| **License** | GNU Affero General Public License v3.0 (`AGPL-3.0`, verified in `crm/LICENSE`) |
 | **Cloned Commit Hash** | `678ed0d5c99097674ce45dbbc502d8d2afee927d` |
 | **Git Reference / Tag** | `assets-develop-151-g678ed0d` |
 | **Application Version** | `2.0.0-dev` (`crm/crm/__init__.py`) |

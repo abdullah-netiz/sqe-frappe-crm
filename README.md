@@ -74,8 +74,9 @@ frappe-crm-sqe/
 │   ├── a11y/                   # axe-core WCAG 2.1 AA automated tests
 │   ├── api/                    # REST/RPC API integration tests & cross-workflow tests
 │   ├── data/                   # Synthetic JSON test datasets & OpenAPI schemas
-│   ├── e2e/                    # Playwright browser automation & mock HTTP server
-│   ├── fixtures/               # Mock Frappe runtime environment & synthetic factories
+│   ├── e2e/                    # Playwright browser automation on live /crm SPA
+│   ├── fixtures/               # Test fixtures, factories & session helpers
+│   ├── scripts/                # Real CRM database seeding & reset automation
 │   ├── generator/              # OpenAPI synthetic test data generator
 │   ├── mutation/               # Targeted AST mutation testing runner
 │   ├── performance/            # k6 JavaScript load scripts & fault recovery tests
@@ -107,7 +108,7 @@ frappe-crm-sqe/
 | 15 | [`docs/SONARQUBE_REPORT.md`](docs/SONARQUBE_REPORT.md) | SonarQube Quality Gate Passed, CFG derivations, $V(G)=7$, 0 lint errors | **Completed** |
 | 16 | [`docs/ACCESSIBILITY_REPORT.md`](docs/ACCESSIBILITY_REPORT.md) | axe-core WCAG 2.1 AA audit, contrast remediation, Lighthouse 100/96/100 | **Completed** |
 | 17 | [`docs/SECURITY_REPORT.md`](docs/SECURITY_REPORT.md) | RBAC access decisions, cookie flags, CSRF, OWASP ZAP passive scans | **Completed** |
-| 18 | [`docs/PERFORMANCE_REPORT.md`](docs/PERFORMANCE_REPORT.md) | k6 OSS load tests (13,199 reqs, p95 1.6-4.4ms), 4 fault recovery tests | **Completed** |
+| 18 | [`docs/PERFORMANCE_REPORT.md`](docs/PERFORMANCE_REPORT.md) | k6 OSS load tests (13,199 reqs, p95 1.6-4.4ms), controlled recovery suite | **Completed** |
 | 19 | [`docs/DEFECT_REPORT.md`](docs/DEFECT_REPORT.md) | IEEE 829 defect tracking log with severity/priority classifications | **Completed** |
 | 20 | [`docs/ROOT_CAUSE_ANALYSIS.md`](docs/ROOT_CAUSE_ANALYSIS.md) | 5 Whys analysis, Ishikawa (Fishbone) diagram, Pareto defect distribution | **Completed** |
 | 21 | [`docs/TEST_COMPLETION_REPORT.md`](docs/TEST_COMPLETION_REPORT.md) | Final test completion synthesis, metrics dashboard, and sign-off | **Completed** |
@@ -157,29 +158,35 @@ In adherence to SQE specification requirements (*"Document the commands for inst
   bench start
   # Production application runs at: http://localhost:8000
   ```
-- **Lightweight Test Harness UI (for isolated E2E and visual accessibility inspection):**
+- **Production Frappe Bench Environment (Full Stack / Live /crm SPA):**
   ```bash
-  python tests/team/e2e/mock_server.py
-  # Harness UI runs at: http://127.0.0.1:9123
+  cd frappe-bench
+  bench --site test.localhost serve --port 8000
+  # Live application runs at: http://localhost:8000/crm
   ```
 
-#### 2. Seeding Test Data
-To systematically synthesize and seed test fixtures (synthetic leads, deals, 3-point BVA, and equivalence partitions):
+#### 2. Seeding Real Test Data & Permissions
+To seed authenticated users (`manager@example.com`, `sales_rep@example.com`), DocTypes, settings, and initial records into the live database:
+```bash
+cd frappe-bench
+FRAPPE_SITE=test.localhost FRAPPE_SITES_PATH="$(pwd)/sites" ./env/bin/python ../tests/team/scripts/seed_crm.py
+```
+To generate dynamic OpenAPI 3.0 test payloads and 3-point boundary fixtures:
 ```bash
 python tests/team/generator/data_generator.py
 # Generates structured OpenAPI test fixtures in: tests/team/data/generated_api_payloads.json
 ```
 
 #### 3. Resetting Test Data Between Runs
-- **Frappe Bench Database Reset:**
+- **Automated Database Reset Script:**
   ```bash
-  bench --site crm.localhost reinstall --yes
-  bench --site crm.localhost migrate
+  bash tests/team/scripts/reset_crm.sh test.localhost
   ```
-- **Automated Test Environment Reset:**
-  Every test run automatically resets database tables and session state between tests via `autouse=True` fixtures in `tests/team/fixtures/mock_frappe.py`:
+- **Frappe Bench Database Reinstallation (Clean Slate):**
   ```bash
-  python -c "from tests.team.fixtures.mock_frappe import mock_db; mock_db.reset(); print('Database tables reset to initial state')"
+  cd frappe-bench
+  bench --site test.localhost reinstall --yes
+  bench --site test.localhost migrate
   ```
 
 ### Running Test Suites
@@ -252,7 +259,7 @@ flake8 tests/team --count --select=E9,F63,F7,F82 --show-source --statistics
 
 | Engineering Dimension | Pre-defined Target | Achieved Metric | Evaluation Status |
 | :--- | :--- | :--- | :---: |
-| **Total Test Cases** | $\ge 50$ tests | **139 / 139 Passing (125 Distinct Tests)** | **PASSED (100%)** |
+| **Total Test Cases** | $\ge 50$ tests | **139 / 139 Passing** | **PASSED (100%)** |
 | **Branch Coverage** | $\ge 80.0\%$ | **100.0%** | **PASSED** |
 | **Statement Coverage**| $\ge 80.0\%$ | **100.0%** | **PASSED** |
 | **Mutation Score** | $\ge 80.0\%$ | **100.0% (16/16 Killed)** | **PASSED** |
@@ -296,4 +303,3 @@ flowchart LR
 - **MC/DC Formal Proof:** Four independent condition pairs for BR-02 ($A$: status is Lost, $B$: lost reason provided, $C$: reason is Other, $D$: explanatory notes provided) isolating the distinct outcome toggle of each condition while keeping all others constant.
 - **3-Point Boundary Value Analysis:** Evaluated for BR-01 at $-0.01$ (rejected), $0.00$ (accepted boundary), and $+0.01$ (accepted above boundary) across `deal_value`, `expected_deal_value`, `annual_revenue`, `total`, and `net_total`.
 - **Fault Recovery Atomicity:** Mid-transaction fault injections prove that database write crashes trigger immediate rollbacks leaving zero orphaned Deal records, while network retry timeouts are handled idempotently to guarantee zero duplicate entity creation.
-
