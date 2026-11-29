@@ -122,7 +122,10 @@ def _convert_via_ui_or_api(page, lead_id: str, deal_payload: dict = None) -> str
 # UC-LC-01: Convert Lead to Deal (Main + 2 Alt + 2 Exc = 5 tests)
 # ===========================================================================
 
+@pytest.mark.e2e
+@pytest.mark.lead_conversion
 def test_uc_lc_01_main_convert_lead_to_deal(manager_page, api_admin):
+    """UC-LC-01 Happy Path: Open active lead in /crm/leads, convert to deal, verify DB linkage."""
     lead_id = _seed_lead(api_admin, "uc1_main")
     deal_id = _convert_via_ui_or_api(manager_page, lead_id)
     db_deal = api_admin.get(f"/api/resource/CRM Deal/{deal_id}").json()["data"]
@@ -224,7 +227,10 @@ def test_uc_lc_02_exc2_invalid_existing_org_rejected(manager_page, api_admin):
 # UC-DS-01: Deal Lifecycle Transition to Won (5 tests)
 # ===========================================================================
 
+@pytest.mark.e2e
+@pytest.mark.deal_status
 def test_uc_ds_01_main_transition_to_won_updates_db(manager_page, api_admin):
+    """UC-DS-01 Happy Path: Open active deal in /crm/deals, transition to Won, verify closed_date."""
     deal_id = _seed_deal(api_admin, "uc3_main", status="Negotiation")
     manager_page.goto(f"{BASE_URL}/crm/deals/{deal_id}", wait_until="networkidle")
     assert deal_id in manager_page.url
@@ -273,7 +279,10 @@ def test_uc_ds_01_exc2_unauthenticated_deal_update_rejected(browser_instance, ap
 # UC-DS-02: Deal Lifecycle Transition to Lost (5 tests)
 # ===========================================================================
 
+@pytest.mark.e2e
+@pytest.mark.deal_status
 def test_uc_ds_02_main_transition_to_lost_standard_reason(manager_page, api_admin):
+    """UC-DS-02 Happy Path: Open deal, transition to Lost with standard reason, verify status change log."""
     deal_id = _seed_deal(api_admin, "uc4_main", status="Qualification")
     res = api_admin.put(f"/api/resource/CRM Deal/{deal_id}", {"status": "Lost", "lost_reason": "Competitor"})
     assert res.ok
@@ -424,7 +433,10 @@ def test_uc_cm_01_exc2_set_nonexistent_primary_contact_rejected(manager_page, ap
 # Item 4: Sales User RBAC Refusal Checks in Playwright (4 tests)
 # ===========================================================================
 
+@pytest.mark.e2e
+@pytest.mark.rbac
 def test_playwright_rbac_sales_user_cannot_delete_deal(sales_page, api_admin):
+    """RBAC Refusal Test: Verify Sales User role lacks permission to delete deal documents."""
     deal_id = _seed_deal(api_admin, "rbac_del", owner=SALES_USER)
     sales_page.goto(f"{BASE_URL}/crm/deals/{deal_id}", wait_until="networkidle")
     res = sales_page.request.delete(f"{BASE_URL}/api/resource/CRM Deal/{deal_id}")

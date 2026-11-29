@@ -212,3 +212,36 @@ Every test case follows the IEEE 829 / ISO 29119 specification format:
   * Inject synthetic network timeout / simulated database disconnect during `convert_to_deal` after lock acquisition but before `lead.db_set("converted", 1)`.
   * Assert transaction rollbacks cleanly; no phantom deal created.
   * Retry conversion after recovery: operation succeeds with zero orphaned records.
+
+
+---
+
+## 7. Usability & Accessibility Test Cases (Milestone 10)
+
+* **TC-A11Y-01 (axe-core WCAG 2.1 AA Deal Screen Audit):**
+  * Target: /crm/deals SPA view.
+  * Execute xe-core ruleset across color-contrast, aria-required-children, landmark-one-main, region.
+  * Assert zero critical or serious WCAG 2.1 AA accessibility violations.
+* **TC-A11Y-02 (axe-core WCAG 2.1 AA Lead Screen Audit):**
+  * Target: /crm/leads SPA view and Lead Conversion modal.
+  * Assert zero critical or serious violations post-remediation.
+* **TC-A11Y-03 (Button Color Contrast Remediation Verification):**
+  * Target: #btn-mark-won and status indicator badge.
+  * Verify foreground text #ffffff against background #15803d.
+  * Assert contrast ratio $\ge 4.5:1$ (measured at .97:1$).
+* **TC-A11Y-04 (ARIA Live Region Toast Announcement):**
+  * Trigger deal status transition toast.
+  * Assert container element contains ria-live="polite" and 
+ole="status".
+* **TC-A11Y-05 (Lighthouse Deal Screen Usability & A11y Audit):**
+  * Run headless Chrome DevTools Protocol Lighthouse audit.
+  * Assert Accessibility score $\ge 95/100$, Best Practices $\ge 95/100$.
+* **TC-A11Y-06 (Lighthouse Lead Screen Usability & A11y Audit):**
+  * Run headless Lighthouse audit on /crm/leads.
+  * Assert Accessibility score $\ge 95/100$.
+* **TC-A11Y-07 (Keyboard Tab Navigation & Focus Trapping):**
+  * Open Lead Conversion modal via keyboard navigation.
+  * Assert initial focus lands on primary input; tab key cycles predictably without escape.
+* **TC-A11Y-08 (Keyboard Form Submission via Enter Key):**
+  * Fill conversion parameters using keyboard input.
+  * Trigger Enter key submission without mouse click; verify conversion executes.

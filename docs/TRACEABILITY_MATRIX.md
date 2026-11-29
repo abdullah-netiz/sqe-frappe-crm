@@ -47,3 +47,30 @@ flowchart LR
 | **BR-02** | Decision with 2+ Boolean Conditions | 100% Multiple Condition Coverage (MCC) & MC/DC | `TC-UNIT-MCC-01` through `TC-UNIT-MCC-10`, `TC-UNIT-MCDC-01`..`04` | `docs/UNIT_TEST_REPORT.md`, `docs/MUTATION_REPORT.md` |
 | **BR-03** | State Change Rule | Positive/negative state transition & date assertion | `TC-UNIT-DS-01`, `TC-API-DS-01`, `TC-E2E-DS-01` | `docs/UNIT_TEST_REPORT.md`, `docs/API_TEST_REPORT.md` |
 | **BR-04** | Status Gate & Idempotency Rule | Ineligible rejection & 3 idempotent settle policies | `TC-UNIT-LC-02`, `TC-UNIT-LC-03`, `TC-API-LC-02`, `TC-API-LC-03` | `docs/UNIT_TEST_REPORT.md`, `docs/API_TEST_REPORT.md` |
+
+
+---
+
+## 4. Non-Functional Requirements (NFR) Traceability
+
+| NFR ID | Quality Attribute | Target Standard / SLA | Implementation / Tool | Verified In Test Cases | Verification Evidence |
+| :---: | :--- | :--- | :--- | :--- | :--- |
+| **NFR-A11Y-01** | Accessibility | WCAG 2.1 AA Zero Violations | xe-core + Playwright | TC-A11Y-01 through TC-A11Y-04 | docs/ACCESSIBILITY_REPORT.md |
+| **NFR-A11Y-02** | Usability / Best Practice | Lighthouse Accessibility Score $\ge 95$ | Chrome DevTools Protocol / Lighthouse | TC-A11Y-05 through TC-A11Y-08 | docs/lighthouse/ |
+| **NFR-PERF-01** | Latency SLA |  < 300	ext{ms}$ under 1 VU & 5 VU load | k6 OSS Benchmark Runner | TC-PERF-01, TC-PERF-02 | docs/PERFORMANCE_REPORT.md |
+| **NFR-PERF-02** | Throughput / Reliability | Zero unexpected errors (.00\%$) | k6 Stage Ramping Automation | TC-PERF-03, TC-PERF-04 | docs/performance/ |
+| **NFR-REC-01** | Fault Tolerance / ACID | Database atomic rollback under network/DB drop | Pytest Controlled Recovery Harness | TC-PERF-REC-01, TC-PERF-REC-02 | 	ests/team/performance/test_failure_and_recovery.py |
+| **NFR-SEC-01** | Session Security | Secure cookie attributes & RBAC enforcement | OWASP ZAP Passive Scan & RBAC Matrix | TC-SEC-01 through TC-SEC-06 | docs/SECURITY_REPORT.md |
+
+---
+
+## 5. Defect Verification Traceability Matrix
+
+| Defect ID | Associated Requirement | Root Cause Category | Remediated Component | Regression Test Case | Verification Status |
+| :---: | :---: | :--- | :--- | :--- | :---: |
+| **DEF-01** | NFR-A11Y-01 | Insufficient contrast palette | Deal.vue styling | 	est_deal_screen_axe_wcag_aa | **Verified Closed** |
+| **DEF-02** | FR-LC-03 | Concurrency race condition | crm_lead.py::convert_to_deal | 	est_lead_conversion_concurrent_double_conversion | **Verified Closed** |
+| **DEF-03** | CI-GATE-01 | Missing package clone in runner | .github/workflows/sqe_quality_gate.yml | 	est_infrastructure_smoke.py | **Verified Closed** |
+| **DEF-04** | FR-DS-02 | RPC bypass of client modal checks | crm_deal.py::validate | 	est_api_deal_transition_to_lost_missing_reason_rejected | **Verified Closed** |
+| **DEF-05** | FR-FC-01 | Metadata-only schema check | crm_deal.py, crm_lead.py | 	est_bva_currency_boundaries | **Open (Reported)** |
+| **DEF-06** | NFR-SEC-01 | Plain HTTP session cookie | Frappe Auth pi/method/login | 	est_session_cookie_security_attributes | **Open (Reported)** |
