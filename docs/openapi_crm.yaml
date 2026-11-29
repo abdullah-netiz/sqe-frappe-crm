@@ -231,8 +231,15 @@ components:
           type: number
           format: float
           minimum: 0.0
+          maximum: 100000000.0
           description: Non-negative deal value (BR-01)
           example: 50000.00
+        if_converted:
+          type: string
+          enum: [Create, Return Existing, Fail]
+          default: "Create"
+          description: Policy when lead is already converted (BR-04)
+          example: "Return Existing"
         currency:
           type: string
           default: "USD"
