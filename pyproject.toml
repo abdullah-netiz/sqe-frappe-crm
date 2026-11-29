@@ -1,0 +1,9 @@
+[tool.mutmut]
+paths_to_mutate = [
+    "crm/crm/fcrm/doctype/crm_deal/crm_deal.py",
+    "crm/crm/fcrm/doctype/crm_lead/crm_lead.py",
+]
+tests_dir = [
+    "tests/team/unit/",
+]
+pytest_add_cli_args = ["-q"]
