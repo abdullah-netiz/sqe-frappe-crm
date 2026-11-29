@@ -1,0 +1,9 @@
+Name   Version ID              Fix Versions
+------ ------- --------------- ------------
+pdfkit 1.0.0   PYSEC-2026-2860
+pdfkit 1.0.0   PYSEC-2026-2860
+
+Name   Skip Reason
+------ -----------------------------------------------------------------------
+crm    Dependency not found on PyPI and could not be audited: crm (2.0.0.dev0)
+frappe Dependency not found on PyPI and could not be audited: frappe (16.61.0)

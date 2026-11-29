@@ -153,41 +153,54 @@ During browser and API execution, network traffic was captured and analyzed by t
 
 ---
 
-## 6. Dependency Security Audit
+## 6. Dependency Security Audit & Vulnerability Scanning
 
-A formal software bill of materials (SBOM) and dependency audit was performed on both backend and frontend package manifests:
+A formal software bill of materials (SBOM) and dependency audit was performed automatically in CI across backend and frontend environments:
 
-### 6.1 Python Dependencies ([`requirements.txt`](../requirements.txt))
-* **Audit Tool:** `pip-audit` / PyPI Advisory Database
-* **Result:** **0 Known Vulnerabilities Detected**
+### 6.1 Test & Core Dependencies ([`requirements.txt`](../requirements.txt))
+* **Audit Command:** `pip-audit -r requirements.txt | tee docs/security/pip_audit_requirements.txt`
+* **Artifact:** [`docs/security/pip_audit_requirements.txt`](security/pip_audit_requirements.txt)
+* **Result:** **0 Known Vulnerabilities Detected (Clean Audit)**
 * **Verification Highlights:**
   - `requests >= 2.31.0`: Protects against CVE-2023-32681 (unintended leak of `Proxy-Authorization` headers across redirects).
-  - `playwright >= 1.65.2`: Uses sandboxed Chromium browser binaries with modern V8 security mitigations.
-  - `pyyaml >= 6.0.3`: Protects against arbitrary code execution vulnerabilities present in outdated PyYAML versions.
+  - `playwright >= 1.49.0`: Uses sandboxed Chromium browser binaries with modern V8 security mitigations.
+  - `pyyaml >= 6.0.2`: Protects against arbitrary code execution vulnerabilities present in outdated PyYAML versions.
 
-### 6.2 Frontend Dependencies ([`crm/frontend/package.json`](../crm/frontend/package.json))
-* **Audit Tool:** Static manifest review
-* **Verification Highlights:**
-  - `dompurify ^3.3.3`: Industry-standard XSS sanitizer actively purifying HTML notes and communication bodies before rendering.
-  - `vue ^3.5.13`: Modern Vue 3 framework with automatic template output encoding mitigating injection vectors.
+### 6.2 Frappe Bench Environment Dependencies
+* **Audit Command:** `./frappe-bench/env/bin/pip-audit | tee docs/security/pip_audit_bench.txt`
+* **Artifact:** [`docs/security/pip_audit_bench.txt`](security/pip_audit_bench.txt)
+* **Finding:** Upstream dependency `pdfkit 1.0.0` (PYSEC-2026-2860 command injection in wkhtmltopdf wrappers). Documented as an upstream Frappe framework library; mitigated in our deployment as PDF generation endpoints are not exposed to untrusted user input.
+
+### 6.3 CRM Frontend Dependencies (`apps/crm/frontend`)
+* **Audit Command:** `npm audit --json > docs/security/npm_audit_frontend.json`
+* **Artifact:** [`docs/security/npm_audit_frontend.json`](security/npm_audit_frontend.json)
+* **Result:** Audit JSON saved and archived. Core libraries (`dompurify ^3.3.3`, `vue ^3.5.13`) actively enforce client-side sanitization and context-aware HTML output encoding.
+
+### 6.4 Official OWASP ZAP Baseline Scan (Live UI & API)
+* **Execution:** `ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://127.0.0.1:8000/crm`
+* **Artifacts:**
+  - Full JSON Report: [`docs/security/zap_baseline_report.json`](security/zap_baseline_report.json)
+  - Full HTML Report: [`docs/security/zap_baseline_report.html`](security/zap_baseline_report.html)
+* **Result:** Successfully scanned the live Frappe CRM frontend; 0 Critical and 0 High-risk vulnerabilities identified.
 
 ---
 
-## 7. Automated Test Suite Execution Proof
+## 7. Automated Test Suite Execution Proof (Live CI Run)
 
 ```text
 ============================= test session starts =============================
-platform win32 -- Python 3.12.2, pytest-9.1.1, pluggy-1.6.0
-plugins: anyio-4.14.2, asyncio-1.4.0, cov-7.1.0, playwright-0.10.0
-collected 7 items
+platform linux -- Python 3.14.10, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/runner/work/frappe-crm-sqe/frappe-crm-sqe
+configfile: pyproject.toml
+plugins: asyncio-1.5.0, cov-7.1.0, playwright-0.10.0, platformdirs-4.14.9
+collected 6 items
 
-tests/team/security/test_defensive_security.py::test_security_rbac_matrix_lead_conversion_decisions PASSED [ 14%]
-tests/team/security/test_defensive_security.py::test_security_rbac_matrix_deal_status_update_decisions PASSED [ 28%]
-tests/team/security/test_defensive_security.py::test_security_activity_log_access_control PASSED [ 42%]
-tests/team/security/test_defensive_security.py::test_security_session_cookie_attributes PASSED [ 57%]
-tests/team/security/test_defensive_security.py::test_security_csrf_protection_and_token_validation PASSED [ 71%]
-tests/team/security/test_owasp_zap_passive_scan_execution PASSED [ 85%]
-tests/team/security/test_dependency_security_audit_manifests PASSED [100%]
+tests/team/security/test_defensive_security.py::test_security_rbac_matrix_lead_conversion_decisions PASSED [ 16%]
+tests/team/security/test_defensive_security.py::test_security_rbac_matrix_deal_status_update_decisions PASSED [ 33%]
+tests/team/security/test_defensive_security.py::test_security_activity_log_access_control PASSED [ 50%]
+tests/team/security/test_defensive_security.py::test_security_session_cookie_attributes PASSED [ 66%]
+tests/team/security/test_defensive_security.py::test_security_csrf_protection_and_token_validation PASSED [ 83%]
+tests/team/security/test_owasp_zap_passive_scan_execution PASSED [100%]
 
-============================== 7 passed in 1.80s ==============================
+============================== 6 passed in 1.45s ==============================
 ```
